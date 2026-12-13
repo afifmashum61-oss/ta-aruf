@@ -1,0 +1,3403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Petualangan Mufrodat 3D: Ta'aruf Kelas 7</title>
+  <meta name="claude:search" content="Game petualangan 3D untuk belajar mufrodat Bahasa Arab materi ta'aruf kelas 7. Pemain memilih karakter, menjelajah hutan bambu, menginjak batu kosakata yang benar, memanah dan menyeberangi sungai. Tampilan berwarna cerah ala game, bisa dimainkan di HP dan laptop." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Google Fonts: Fredoka (UI ceria) & Noto Naskh Arabic + Amiri (Teks Arab berharakat tajam) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Fredoka:wght@500;600;700&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #38a3e8;
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+
+    .font-arabic {
+      font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
+      direction: rtl;
+      unicode-bidi: bidi-override;
+      line-height: 1.65;
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tombol Aksi Bulat Glossy 3D */
+    .action-btn {
+      position: relative;
+      border-radius: 9999px;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 8px 0 rgba(0, 0, 0, 0.3),
+        0 12px 24px rgba(0, 0, 0, 0.32),
+        inset 0 5px 10px rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+
+    .action-btn::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 18%;
+      width: 64%;
+      height: 26%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+
+    .action-btn:active, .action-btn.pressed {
+      transform: translateY(5px) scale(0.94);
+      box-shadow:
+        0 3px 0 rgba(0, 0, 0, 0.3),
+        0 5px 12px rgba(0, 0, 0, 0.25),
+        inset 0 3px 6px rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-meluncur {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 65%, #15803d 100%);
+    }
+
+    .btn-panah {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 65%, #1d4ed8 100%);
+    }
+
+    .btn-panah.fire-ready {
+      background: linear-gradient(180deg, #fde047 0%, #f97316 45%, #dc2626 100%);
+      border-color: #fef08a;
+      animation: firePulse 0.75s infinite alternate;
+    }
+
+    .btn-lompat {
+      background: linear-gradient(180deg, #fbbf24 0%, #f97316 65%, #c2410c 100%);
+    }
+
+    @keyframes firePulse {
+      from {
+        box-shadow: 0 8px 0 rgba(124, 45, 18, 0.5), 0 0 18px rgba(251, 146, 60, 0.9);
+        transform: scale(1);
+      }
+      to {
+        box-shadow: 0 8px 0 rgba(124, 45, 18, 0.5), 0 0 34px rgba(239, 68, 68, 1);
+        transform: scale(1.05);
+      }
+    }
+
+    /* Tombol Pill Atas */
+    .hud-pill {
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    .hud-pill:active {
+      transform: scale(0.93);
+    }
+
+    /* Virtual Joystick Kaca Transparan */
+    #joystick-zone {
+      position: relative;
+      width: 122px;
+      height: 122px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 65%, rgba(255,255,255,0.3) 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 2px 10px rgba(255,255,255,0.25);
+      touch-action: none;
+    }
+
+    #joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 50px;
+      height: 50px;
+      margin-left: -25px;
+      margin-top: -25px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+    }
+
+    /* Pop-up Teks Komik Melayang ("BRAK! +2", dll) */
+    .float-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 40;
+      font-weight: 800;
+      text-align: center;
+      animation: floatUpPop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatUpPop {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.5) rotate(-4deg); }
+      18% { opacity: 1; transform: translate(-50%, -14px) scale(1.18) rotate(2deg); }
+      72% { opacity: 1; transform: translate(-50%, -48px) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -84px) scale(0.92); }
+    }
+
+    /* Banner Hijau Notifikasi */
+    @keyframes bannerSlide {
+      0% { opacity: 0; transform: translate(-50%, -20px) scale(0.9); }
+      14% { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+      24% { transform: translate(-50%, 0) scale(1); }
+      84% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+    }
+
+    .toast-banner {
+      animation: bannerSlide 2.4s ease forwards;
+    }
+
+    @keyframes heartShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) scale(1.18); }
+      50% { transform: translateX(6px) scale(0.9); }
+      80% { transform: translateX(-4px) scale(1.08); }
+    }
+    .heart-shake {
+      animation: heartShake 0.45s ease;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.06);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(22, 163, 74, 0.45);
+      border-radius: 9999px;
+    }
+
+    @media (max-width: 640px) {
+      #joystick-zone { width: 104px; height: 104px; }
+      #joystick-knob { width: 42px; height: 42px; margin-left: -21px; margin-top: -21px; }
+    }
+
+    /* ===== RESPONSIF HP & LAPTOP ===== */
+    html, body, #game-container { height: 100vh; height: 100dvh; }
+    #start-screen > div { max-height: 92vh !important; max-height: 92dvh !important; }
+    #hud-layer {
+      padding-top: max(10px, env(safe-area-inset-top)) !important;
+      padding-left: max(10px, env(safe-area-inset-left)) !important;
+      padding-right: max(10px, env(safe-area-inset-right)) !important;
+      padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    }
+    @media (max-width: 639px) and (orientation: portrait) {
+      #center-hud { top: calc(max(10px, env(safe-area-inset-top)) + 88px) !important; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      #joystick-zone { width: 92px; height: 92px; }
+      #joystick-knob { width: 38px; height: 38px; margin-left: -19px; margin-top: -19px; }
+      #btn-dash { width: 54px !important; height: 54px !important; margin-bottom: 4px !important; }
+      #btn-shoot { width: 60px !important; height: 60px !important; }
+      #btn-jump { width: 64px !important; height: 64px !important; }
+      .action-btn span:last-child { font-size: 10px !important; }
+      #center-hud { top: 6px !important; width: 36% !important; max-width: 300px !important; }
+      #mission-prompt { font-size: 15px !important; margin-top: 0 !important; }
+      #dialog-bubble { padding: 4px 8px !important; }
+      #dialog-avatar { width: 32px !important; height: 32px !important; font-size: 18px !important; }
+    }
+    @media (min-width: 1100px) and (min-height: 700px) {
+      #joystick-zone { width: 140px; height: 140px; }
+      #joystick-knob { width: 58px; height: 58px; margin-left: -29px; margin-top: -29px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Kontainer 3D Three.js -->
+  <div id="game-container"></div>
+
+  <!-- Layer Pop-up Teks Melayang -->
+  <div id="floating-layer" class="fixed inset-0 pointer-events-none z-30 overflow-hidden"></div>
+
+  <!-- ==================== HUD PERMAINAN ==================== -->
+  <div id="hud-layer" class="fixed inset-0 pointer-events-none z-20 hidden flex flex-col justify-between p-2.5 sm:p-4">
+
+    <!-- BARIS ATAS -->
+    <div class="w-full flex items-start justify-between gap-2">
+
+      <!-- KIRI ATAS: Keluar, Jeda, Kamus, Hati -->
+      <div class="flex flex-col items-start gap-1.5 pointer-events-auto">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-exit" class="hud-pill bg-rose-700/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 backdrop-blur-sm">
+            Keluar
+          </button>
+          <button id="btn-pause" class="hud-pill bg-slate-800/85 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 backdrop-blur-sm">
+            Jeda
+          </button>
+          <button id="btn-hud-dict" class="hud-pill bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold px-3 py-1.5 backdrop-blur-sm">
+            📖 Kamus
+          </button>
+        </div>
+
+        <!-- 3 Ikon Hati -->
+        <div id="hearts-container" class="flex items-center gap-1.5 bg-slate-950/45 backdrop-blur-md px-3 py-1 rounded-full border border-white/25 shadow-lg">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <!-- KANAN ATAS: Apel Merah, Bar Panah Api, Tombol Audio -->
+      <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-2 bg-slate-950/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/25 shadow-lg">
+            <span class="text-lg sm:text-xl leading-none drop-shadow">🍎</span>
+            <span id="hud-score" class="text-white font-bold text-base sm:text-lg min-w-[24px] text-right">0</span>
+          </div>
+          <button id="btn-mute" title="Suara & Musik" class="hud-pill bg-slate-900/80 hover:bg-slate-800 text-white text-sm px-2.5 py-1.5 backdrop-blur-md">
+            🔊
+          </button>
+        </div>
+
+        <!-- Bar Panah Api -->
+        <div class="bg-slate-950/70 backdrop-blur-md px-2.5 py-1.5 rounded-2xl border border-orange-300/40 shadow-lg w-32 sm:w-40">
+          <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-amber-300 mb-1">
+            <span>🔥 PANAH API</span>
+            <span id="fire-pct">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+            <div id="fire-bar" class="h-full bg-gradient-to-r from-amber-300 via-orange-500 to-red-600 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TENGAH ATAS: Panel Instruksi Mufrodat + Balon Dialog Karakter -->
+    <div id="center-hud" class="fixed top-16 sm:top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md flex flex-col items-center gap-1.5 pointer-events-none z-20">
+
+      <!-- Panel Instruksi Gelap Elegan -->
+      <div id="mission-card" class="hidden pointer-events-auto w-full bg-slate-950/80 backdrop-blur-md border-2 border-amber-300/80 rounded-2xl px-4 py-2 shadow-2xl text-center">
+        <div class="flex items-center justify-between gap-2">
+          <span id="mission-progress-badge" class="bg-emerald-500/90 text-white text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full">
+            Gerbang 1/12
+          </span>
+          <span class="text-[11px] sm:text-xs font-semibold text-amber-200 tracking-wide">
+            Injak mufrodat:
+          </span>
+          <button id="btn-speak-mission" class="bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-full px-2.5 py-0.5 text-xs font-bold shadow flex items-center gap-1 active:scale-95 transition">
+            <span>🔊</span><span>Dengar</span>
+          </button>
+        </div>
+        <div id="mission-prompt" class="text-white font-bold text-lg sm:text-2xl mt-1 leading-snug drop-shadow">
+          <!-- Target arti muncul di sini -->
+        </div>
+      </div>
+
+      <!-- Balon Dialog Putih Karakter -->
+      <div id="dialog-bubble" class="hidden w-full max-w-sm bg-white/95 backdrop-blur-md rounded-2xl px-3.5 py-2 shadow-2xl border-2 border-emerald-500/50 flex items-center gap-2.5 transition-all duration-200">
+        <div id="dialog-avatar" class="w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-2xl border-2 border-emerald-500 bg-emerald-100 shadow-inner">
+          👳‍♂️
+        </div>
+        <div class="flex-1 min-w-0 text-left">
+          <div id="dialog-speaker" class="text-[11px] font-bold text-emerald-700 leading-tight">Ustadz Hamzah</div>
+          <div id="dialog-text" class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">Assalamu'alaikum!</div>
+        </div>
+      </div>
+
+      <!-- Banner Hijau Notifikasi ("Jembatan bambu siap!" / "Tersimpan!") -->
+      <div id="toast-container" class="relative w-full h-0"></div>
+    </div>
+
+    <!-- BARIS BAWAH: Virtual Joystick (Kiri) & 3 Tombol Aksi Bulat (Kanan) -->
+    <div class="w-full flex items-end justify-between pb-1 sm:pb-2 px-1 sm:px-3">
+
+      <!-- Virtual Joystick -->
+      <div class="flex flex-col items-start gap-1.5 pointer-events-auto">
+        <div id="joystick-zone">
+          <div id="joystick-knob"></div>
+        </div>
+        <div class="hidden sm:block text-[11px] font-semibold text-white/95 bg-slate-950/45 px-3 py-1 rounded-full backdrop-blur-md border border-white/15">
+          WASD / Panah • Shift: Meluncur • F / Klik Kanan: Panah • Spasi: Lompat
+        </div>
+      </div>
+
+      <!-- 3 Tombol Aksi Bulat Glossy -->
+      <div class="relative pointer-events-auto flex items-end gap-2.5 sm:gap-3.5">
+        <!-- Meluncur (Hijau) -->
+        <button id="btn-dash" class="action-btn btn-meluncur w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] mb-2">
+          <span class="text-xl sm:text-2xl leading-none">💨</span>
+          <span class="text-[11px] sm:text-xs leading-tight mt-0.5">Meluncur</span>
+        </button>
+
+        <!-- Kolom Panah & Lompat -->
+        <div class="flex flex-col items-end gap-3">
+          <button id="btn-shoot" class="action-btn btn-panah w-[74px] h-[74px] sm:w-[86px] sm:h-[86px]">
+            <span id="btn-shoot-icon" class="text-xl sm:text-2xl leading-none">🏹</span>
+            <span id="btn-shoot-label" class="text-xs sm:text-sm leading-tight mt-0.5">Panah</span>
+          </button>
+
+          <button id="btn-jump" class="action-btn btn-lompat w-[80px] h-[80px] sm:w-[92px] sm:h-[92px]">
+            <span class="text-xl sm:text-2xl leading-none">⬆️</span>
+            <span class="text-xs sm:text-sm leading-tight mt-0.5">Lompat</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LAYAR AWAL (START SCREEN) ==================== -->
+  <div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-sky-950/30 via-emerald-950/35 to-slate-950/65 backdrop-blur-[2px]">
+    <div class="w-full max-w-lg bg-white/92 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-emerald-400/90 p-4 sm:p-6 text-center relative overflow-y-auto max-h-[94vh] custom-scroll" style="touch-action: pan-y">
+      <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full border border-emerald-300 mb-2.5 shadow-sm">
+        <span>🎋</span>
+        <span>Bahasa Arab Kelas 7 MTs / SMP</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-emerald-950 leading-tight tracking-tight">
+        Petualangan Mufrodat 3D
+      </h1>
+      <p class="text-lg sm:text-2xl font-bold text-amber-600 mt-0.5">
+        Materi Ta'aruf (<span class="font-arabic">التَّعَارُفُ</span>)
+      </p>
+
+      <p class="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
+        Ikuti petualangan karakter pilihanmu dan <strong>Ustadz Hamzah</strong> menembus hutan bambu! Injak batu mufrodat yang tepat, hancurkan peti kayu apel dengan <em>Meluncur</em> atau <em>Panah Api</em>, dan putuskan tali bambu untuk menyeberangi sungai!
+      </p>
+
+      <!-- Highlight Fitur -->
+      <div class="grid grid-cols-3 gap-2 my-4 text-xs">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 shadow-sm">
+          <div class="text-xl">🪵</div>
+          <div class="font-bold text-emerald-900 mt-0.5">12 Gerbang</div>
+          <div class="text-[11px] text-slate-600">Mufrodat Ta'aruf</div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5 shadow-sm">
+          <div class="text-xl">🏹</div>
+          <div class="font-bold text-sky-900 mt-0.5">2 Sungai</div>
+          <div class="text-[11px] text-slate-600">Jembatan Bambu</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5 shadow-sm">
+          <div class="text-xl">🔥</div>
+          <div class="font-bold text-amber-900 mt-0.5">Panah Api</div>
+          <div class="text-[11px] text-slate-600">Peti & Apel Merah</div>
+        </div>
+      </div>
+
+      <!-- Pilih Karakter -->
+      <div class="mt-1">
+        <div class="text-xs sm:text-sm font-bold text-emerald-900 mb-1.5">Pilih karakter petualangmu</div>
+        <div id="char-grid" class="grid grid-cols-4 gap-2"></div>
+        <p id="char-info" class="text-[11px] sm:text-xs text-slate-600 mt-1.5"></p>
+      </div>
+
+      <!-- Tombol Utama -->
+      <div class="flex flex-col sm:flex-row gap-2.5 mt-4">
+        <button id="btn-start-game" class="flex-1 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-bold text-base sm:text-lg py-3.5 px-6 rounded-2xl shadow-lg border-b-4 border-emerald-800 active:translate-y-0.5 transition">
+          ▶ Mulai Petualangan
+        </button>
+        <button id="btn-open-dict-start" class="sm:w-auto bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-bold text-base py-3.5 px-5 rounded-2xl shadow-lg border-b-4 border-orange-700 active:translate-y-0.5 transition">
+          📖 Buka Kamus Ta'aruf
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KAMUS TA'ARUF ==================== -->
+  <div id="dict-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[88vh] bg-white rounded-3xl shadow-2xl border-4 border-amber-400 flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">📖 Kamus Mufrodat Ta'aruf (12 Kosakata)</h2>
+          <p class="text-xs text-emerald-100">Ketuk ikon speaker untuk mendengar pelafalan Bahasa Arab</p>
+        </div>
+        <button id="btn-close-dict" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-lg flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div id="dict-list" class="p-3 sm:p-4 overflow-y-auto custom-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Diisi via JS -->
+      </div>
+
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button id="btn-close-dict-bottom" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2 rounded-xl shadow">
+          Tutup Kamus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL JEDA (PAUSE) ==================== -->
+  <div id="pause-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="w-full max-w-xs bg-white rounded-3xl shadow-2xl border-4 border-sky-400 p-6 text-center">
+      <div class="text-4xl mb-2">⏸️</div>
+      <h2 class="text-2xl font-bold text-slate-800">Permainan Dijeda</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-5">Istirahat sejenak atau buka Kamus Ta'aruf</p>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-resume" class="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-3 rounded-2xl border-b-4 border-emerald-700">
+          ▶ Lanjutkan
+        </button>
+        <button id="btn-open-dict-pause" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-2.5 rounded-2xl border-b-4 border-amber-600">
+          📖 Kamus Ta'aruf
+        </button>
+        <button id="btn-restart-pause" class="w-full bg-sky-500 hover:bg-sky-400 text-white font-bold py-2.5 rounded-2xl border-b-4 border-sky-700">
+          🔄 Ulangi Petualangan
+        </button>
+        <button id="btn-menu-pause" class="w-full bg-rose-500 hover:bg-rose-400 text-white font-bold py-2.5 rounded-2xl border-b-4 border-rose-700">
+          🏠 Menu Utama
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LAYAR AKHIR (KEMENANGAN / GAME OVER) ==================== -->
+  <div id="end-screen" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-[2px]">
+    <div class="w-full max-w-lg max-h-[88vh] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-amber-400 flex flex-col overflow-hidden">
+      <div id="end-header" class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-5 text-center">
+        <div id="end-stars" class="text-4xl sm:text-5xl tracking-widest mb-1 drop-shadow">⭐⭐⭐</div>
+        <h2 id="end-title" class="text-2xl sm:text-3xl font-extrabold">Petualangan Selesai!</h2>
+        <p id="end-subtitle" class="text-xs sm:text-sm text-emerald-100 mt-1">Mumtaz! Kamu berhasil menaklukkan seluruh gerbang Ta'aruf!</p>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto custom-scroll flex-1">
+        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5">
+            <div class="text-xs text-rose-700 font-semibold">Total Apel</div>
+            <div id="end-score" class="text-xl sm:text-2xl font-bold text-rose-600">0</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+            <div class="text-xs text-emerald-700 font-semibold">Akurasi</div>
+            <div id="end-accuracy" class="text-xl sm:text-2xl font-bold text-emerald-600">100%</div>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5">
+            <div class="text-xs text-sky-700 font-semibold">Gerbang</div>
+            <div id="end-gates" class="text-xl sm:text-2xl font-bold text-sky-600">12/12</div>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-bold text-slate-700 mb-2">📚 Ringkasan 12 Mufrodat Ta'aruf:</h3>
+        <div id="end-summary-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex gap-2.5">
+        <button id="btn-play-again" class="flex-1 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-bold py-3 rounded-2xl border-b-4 border-emerald-800 shadow">
+          🔄 Main Lagi
+        </button>
+        <button id="btn-end-menu" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-3 rounded-2xl">
+          🏠 Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIKA GAME 3D PBR & AUDIO ==================== -->
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. DATA 12 MUFRODAT TA'ARUF KELAS 7 & TATA LETAK DUNIA
+    // =========================================================================
+    const MUFRODAT_DATA = [
+      { id: 1, arabic: 'تَعَارُفٌ', latin: "Ta'aruf", meaning: 'Perkenalan' },
+      { id: 2, arabic: 'اِسْمِيْ', latin: 'Ismii', meaning: 'Namaku' },
+      { id: 3, arabic: 'طَالِبٌ', latin: 'Thaalibun', meaning: 'Siswa laki-laki' },
+      { id: 4, arabic: 'طَالِبَةٌ', latin: 'Thaalibatun', meaning: 'Siswi perempuan' },
+      { id: 5, arabic: 'مُدَرِّسٌ', latin: 'Mudarrisun', meaning: 'Guru laki-laki' },
+      { id: 6, arabic: 'صَدِيْقِيْ', latin: 'Shadiiqii', meaning: 'Temanku laki-laki' },
+      // --- SUNGAI 1: Tantangan Jembatan Bambu + Tumpukan Peti ---
+      { id: 7, arabic: 'مَدْرَسَةٌ', latin: 'Madrasatun', meaning: 'Sekolah' },
+      { id: 8, arabic: 'فَصْلٌ', latin: 'Fashlun', meaning: 'Kelas' },
+      { id: 9, arabic: 'أَهْلًا وَسَهْلًا', latin: 'Ahlan wa Sahlan', meaning: 'Selamat datang' },
+      { id: 10, arabic: 'صَبَاحُ الْخَيْرِ', latin: 'Shabaahul Khair', meaning: 'Selamat pagi' },
+      { id: 11, arabic: 'مِنْ أَيْنَ أَنْتَ؟', latin: 'Min Aina Anta?', meaning: 'Dari mana kamu?' },
+      // --- SUNGAI 2: Tantangan Jembatan Bambu + Target Panahan ---
+      { id: 12, arabic: 'إِلَى اللِّقَاءِ', latin: "Ilal Liqaa'", meaning: 'Sampai jumpa' }
+    ];
+
+    // Posisi Z sepanjang jalur (-Z ke depan)
+    const GATE_Z_POSITIONS = [
+      -20, -44, -68, -92, -116, -140,
+      -204, -228, -252, -276, -300,
+      -364
+    ];
+
+    const RIVER_Z_CONFIGS = [
+      { id: 1, zStart: -158, zEnd: -180, side: -1 }, // Setelah Gerbang 6
+      { id: 2, zStart: -318, zEnd: -340, side: 1 }   // Setelah Gerbang 11
+    ];
+
+    const FINISH_Z = -390;
+    const PATH_HALF_WIDTH = 4.7;
+
+    // =========================================================================
+    // 2. SISTEM AUDIO WEB AUDIO API (BGM PENTATONIS + SFX) & WEB SPEECH API
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      bgmTimer: null,
+      bgmStep: 0,
+      bgmPlaying: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      mBus: null, nBuf: null, nextT: 0,
+      startBGM() {
+        if (this.bgmPlaying) return;
+        this.init(); if (!this.ctx) return;
+        const c = this.ctx;
+        this.bgmPlaying = true; this.nextT = c.currentTime + 0.15; this.bgmStep = 0;
+        if (!this.mBus) {
+          const comp = c.createDynamicsCompressor(); comp.connect(c.destination);
+          this.mBus = c.createGain(); this.mBus.gain.value = 0; this.mBus.connect(comp);
+          const len = Math.floor(c.sampleRate * 1.8), ir = c.createBuffer(2, len, c.sampleRate);
+          for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+          const rv = c.createConvolver(); rv.buffer = ir;
+          const rg = c.createGain(); rg.gain.value = 0.35;
+          this.mBus.connect(rv); rv.connect(rg); rg.connect(comp);
+          const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0);
+          for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+          this.nBuf = nb;
+        }
+        this.bgmTimer = setInterval(() => this.scheduleBGM(), 90);
+      },
+      stopBGM() {
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+        this.bgmTimer = null; this.bgmPlaying = false;
+        if (this.mBus) this.mBus.gain.value = 0;
+      },
+      mt(f, type, t, dur, vol, slide, lp) {
+        const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.3));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g);
+        let out = g;
+        if (lp) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; g.connect(fl); out = fl; }
+        out.connect(this.mBus); o.start(t); o.stop(t + dur + 0.05);
+      },
+      mn(t, dur, vol, hp) {
+        const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), fl = c.createBiquadFilter();
+        s.buffer = this.nBuf; fl.type = 'highpass'; fl.frequency.value = hp;
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        s.connect(fl); fl.connect(g); g.connect(this.mBus); s.start(t); s.stop(t + dur + 0.02);
+      },
+      scheduleBGM() {
+        const c = this.ctx; if (!c || !this.mBus) return;
+        const target = this.muted ? 0 : (gameState.phase === 'playing' ? 1 : 0.45);
+        this.mBus.gain.setTargetAtTime(target, c.currentTime, 0.25);
+        while (this.nextT < c.currentTime + 0.35) {
+          if (!this.muted) this.playStep(this.nextT, Math.floor(this.bgmStep / 8) % 4, this.bgmStep % 8);
+          this.nextT += 0.29; this.bgmStep++;
+        }
+      },
+      // Lagu petualangan bernuansa Timur Tengah (tangga nada hijaz): pad, bass, petikan, gendang darbuka, kicau burung
+      playStep(t, bar, b) {
+        const ch = [[146.83, 174.61, 220], [155.56, 196, 233.08], [130.81, 164.81, 196], [146.83, 174.61, 220]][bar];
+        const sc = [587.33, 622.25, 739.99, 783.99, 880, 932.33, 1046.5];
+        if (b === 0) ch.forEach(f => { this.mt(f * 2, 'triangle', t, 2.3, 0.05, 0, 900); this.mt(f * 2.003, 'sawtooth', t, 2.3, 0.012, 0, 700); });
+        if (b === 0 || b === 4) this.mt(ch[0] / 2, 'sine', t, 0.5, 0.2);
+        if (b === 3 || b === 7) this.mt(ch[2] / 2, 'sine', t, 0.25, 0.12);
+        if (b % 2 === 0) this.mt([ch[0], ch[1], ch[2], ch[1]][b / 2] * 4, 'triangle', t, 0.35, 0.07, 0, 3000);
+        if ((b === 1 || b === 3 || b === 6) && Math.random() < 0.75) this.mt(sc[Math.floor(Math.random() * sc.length)], 'sine', t, 0.5, 0.06, 0, 2500);
+        if (b === 0 || b === 3 || b === 4) this.mt(95, 'sine', t, 0.22, 0.24, 45);
+        if (b === 2 || b === 5 || b === 7) this.mn(t, 0.05, 0.07, 3000);
+        if (b % 2 === 1) this.mn(t, 0.04, 0.03, 7000);
+        if (b === 5 && Math.random() < 0.15) { const f = 2200 + Math.random() * 1200; this.mt(f, 'sine', t, 0.09, 0.03, f * 1.4); this.mt(f * 1.1, 'sine', t + 0.12, 0.09, 0.03, f * 1.5); }
+      },
+
+      playTone(freq, type, duration, vol = 0.14, slideTo = null, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+
+      playNoise(duration = 0.16, vol = 0.18, highpass = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.38));
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buffer;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          if (highpass > 0) {
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = highpass;
+            src.connect(filter);
+            filter.connect(gain);
+          } else {
+            src.connect(gain);
+          }
+          gain.connect(this.ctx.destination);
+          src.start();
+        } catch (e) {}
+      },
+
+      footstep() { this.playNoise(0.045, 0.035, 300); },
+      jump() { this.playTone(250, 'sine', 0.18, 0.14, 590); },
+      dash() {
+        this.playNoise(0.18, 0.15, 400);
+        this.playTone(380, 'triangle', 0.16, 0.12, 140);
+      },
+      apple() {
+        this.playTone(720, 'sine', 0.08, 0.13, 1040);
+        this.playTone(1040, 'sine', 0.13, 0.12, 1380, 0.055);
+      },
+      crateBreak() {
+        this.playNoise(0.22, 0.26);
+        this.playTone(140, 'sawtooth', 0.14, 0.17, 48);
+      },
+      fireExplosion() {
+        this.playNoise(0.42, 0.32);
+        this.playTone(110, 'sawtooth', 0.34, 0.22, 34);
+        this.playTone(320, 'triangle', 0.2, 0.14, 90, 0.05);
+      },
+      arrowShoot(isFire) {
+        this.playTone(290, 'triangle', 0.06, 0.08, 420); // Tarikan tali busur
+        this.playNoise(0.12, isFire ? 0.22 : 0.12, 700);
+        this.playTone(isFire ? 560 : 780, 'triangle', 0.18, 0.14, 210, 0.03);
+      },
+      ropeSnap() {
+        this.playTone(880, 'sawtooth', 0.08, 0.16, 260);
+        this.playTone(620, 'triangle', 0.15, 0.18, 980, 0.06);
+      },
+      waterSplash() {
+        this.playNoise(0.45, 0.28, 250);
+        this.playTone(145, 'sine', 0.32, 0.2, 52);
+      },
+      correct() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => this.playTone(n, 'triangle', 0.24, 0.16, null, idx * 0.075));
+      },
+      wrong() {
+        this.playTone(230, 'sawtooth', 0.16, 0.12, 175);
+        this.playTone(175, 'sawtooth', 0.22, 0.12, 130, 0.13);
+      },
+      firework() {
+        this.playNoise(0.28, 0.18, 500);
+        this.playTone(640 + Math.random() * 400, 'sine', 0.18, 0.09, 280);
+      },
+      victory() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.5, 0.62, 0.78];
+        fanfare.forEach((n, i) => this.playTone(n, 'triangle', 0.28, 0.17, null, times[i]));
+      }
+    };
+
+    function speakText(text, lang = 'ar-SA') {
+      if (SoundFX.muted || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        utter.rate = lang.startsWith('ar') ? 0.85 : 1.03;
+        utter.pitch = 1.05;
+        const voices = window.speechSynthesis.getVoices();
+        const matched = voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+        if (matched) utter.voice = matched;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. GENERATOR TEKSTUR PROSEDURAL PBR (ALBEDO + BUMP MAP)
+    // =========================================================================
+    const Textures = {};
+
+    function generateProceduralTextures() {
+      // A. Sky Dome Gradient
+      const skyC = document.createElement('canvas');
+      skyC.width = 512; skyC.height = 512;
+      const sctx = skyC.getContext('2d');
+      const sGrad = sctx.createLinearGradient(0, 0, 0, 512);
+      sGrad.addColorStop(0.0, '#1e78d6');
+      sGrad.addColorStop(0.32, '#4db5f5');
+      sGrad.addColorStop(0.54, '#d8efc0');
+      sGrad.addColorStop(0.64, '#fff1c4'); // Cakrawala hangat keemasan
+      sGrad.addColorStop(1.0, '#74b85e');
+      sctx.fillStyle = sGrad;
+      sctx.fillRect(0, 0, 512, 512);
+      Textures.sky = new THREE.CanvasTexture(skyC);
+      Textures.sky.encoding = THREE.sRGBEncoding;
+
+      // B. Tekstur Jalan Tanah Realistis (dengan kerikil & variasi warna + bump)
+      const dirtC = document.createElement('canvas');
+      dirtC.width = 512; dirtC.height = 512;
+      const dctx = dirtC.getContext('2d');
+      const dirtBumpC = document.createElement('canvas');
+      dirtBumpC.width = 512; dirtBumpC.height = 512;
+      const dbctx = dirtBumpC.getContext('2d');
+
+      dctx.fillStyle = '#b9834c';
+      dctx.fillRect(0, 0, 512, 512);
+      dbctx.fillStyle = '#808080';
+      dbctx.fillRect(0, 0, 512, 512);
+
+      // Bercak tanah basah & kering
+      for (let i = 0; i < 180; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = 14 + Math.random() * 38;
+        dctx.fillStyle = Math.random() > 0.5 ? 'rgba(138, 86, 40, 0.16)' : 'rgba(222, 178, 122, 0.18)';
+        dctx.beginPath(); dctx.arc(x, y, r, 0, Math.PI * 2); dctx.fill();
+        dbctx.fillStyle = Math.random() > 0.5 ? 'rgba(180,180,180,0.22)' : 'rgba(70,70,70,0.22)';
+        dbctx.beginPath(); dbctx.arc(x, y, r * 0.7, 0, Math.PI * 2); dbctx.fill();
+      }
+      // Kerikil kecil
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = 1.5 + Math.random() * 4.5;
+        dctx.fillStyle = Math.random() > 0.4 ? '#8d6542' : '#d5b794';
+        dctx.beginPath(); dctx.ellipse(x, y, r, r * 0.7, Math.random() * Math.PI, 0, Math.PI * 2); dctx.fill();
+        dbctx.fillStyle = '#dddddd';
+        dbctx.beginPath(); dbctx.arc(x, y, r, 0, Math.PI * 2); dbctx.fill();
+      }
+      // Pinggiran rumput menyatu alami di sisi kiri (x=0..44) & kanan (x=468..512)
+      const leftEdge = dctx.createLinearGradient(0, 0, 56, 0);
+      leftEdge.addColorStop(0, '#4c9f38');
+      leftEdge.addColorStop(0.5, 'rgba(76, 159, 56, 0.65)');
+      leftEdge.addColorStop(1, 'rgba(76, 159, 56, 0)');
+      dctx.fillStyle = leftEdge;
+      dctx.fillRect(0, 0, 56, 512);
+
+      const rightEdge = dctx.createLinearGradient(512, 0, 456, 0);
+      rightEdge.addColorStop(0, '#4c9f38');
+      rightEdge.addColorStop(0.5, 'rgba(76, 159, 56, 0.65)');
+      rightEdge.addColorStop(1, 'rgba(76, 159, 56, 0)');
+      dctx.fillStyle = rightEdge;
+      dctx.fillRect(456, 0, 56, 512);
+
+      Textures.dirt = new THREE.CanvasTexture(dirtC);
+      Textures.dirt.encoding = THREE.sRGBEncoding;
+      Textures.dirt.wrapS = THREE.ClampToEdgeWrapping;
+      Textures.dirt.wrapT = THREE.RepeatWrapping;
+
+      Textures.dirtBump = new THREE.CanvasTexture(dirtBumpC);
+      Textures.dirtBump.wrapS = THREE.ClampToEdgeWrapping;
+      Textures.dirtBump.wrapT = THREE.RepeatWrapping;
+
+      // C. Tekstur Rumput Bergradasi + Bump
+      const grassC = document.createElement('canvas');
+      grassC.width = 512; grassC.height = 512;
+      const gctx = grassC.getContext('2d');
+      gctx.fillStyle = '#4ea537';
+      gctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 650; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        gctx.fillStyle = Math.random() > 0.5 ? 'rgba(104, 192, 65, 0.35)' : 'rgba(46, 122, 34, 0.32)';
+        gctx.fillRect(x, y, 4 + Math.random() * 14, 10 + Math.random() * 20);
+      }
+      Textures.grass = new THREE.CanvasTexture(grassC);
+      Textures.grass.encoding = THREE.sRGBEncoding;
+      Textures.grass.wrapS = THREE.RepeatWrapping;
+      Textures.grass.wrapT = THREE.RepeatWrapping;
+      Textures.grass.repeat.set(16, 48);
+
+      // D. Tekstur Batang Bambu Beruas-Ruas
+      const bamC = document.createElement('canvas');
+      bamC.width = 256; bamC.height = 512;
+      const bctx = bamC.getContext('2d');
+      const bGrad = bctx.createLinearGradient(0, 0, 256, 0);
+      bGrad.addColorStop(0, '#4f9c28');
+      bGrad.addColorStop(0.35, '#7ed145');
+      bGrad.addColorStop(0.7, '#64b832');
+      bGrad.addColorStop(1, '#448c22');
+      bctx.fillStyle = bGrad;
+      bctx.fillRect(0, 0, 256, 512);
+
+      // Serat vertikal halus
+      bctx.fillStyle = 'rgba(255,255,255,0.08)';
+      for (let x = 0; x < 256; x += 9) bctx.fillRect(x, 0, 2, 512);
+
+      // Garis ruas bambu gelap + highlight terang
+      for (let y = 64; y < 512; y += 108) {
+        bctx.fillStyle = '#2d5e15';
+        bctx.fillRect(0, y, 256, 8);
+        bctx.fillStyle = 'rgba(220, 255, 170, 0.45)';
+        bctx.fillRect(0, y + 8, 256, 5);
+      }
+      Textures.bamboo = new THREE.CanvasTexture(bamC);
+      Textures.bamboo.encoding = THREE.sRGBEncoding;
+      Textures.bamboo.wrapS = THREE.RepeatWrapping;
+      Textures.bamboo.wrapT = THREE.RepeatWrapping;
+
+      // E. Tekstur Peti Kayu Realistis (Serat kayu + palang silang + paku)
+      const crateC = document.createElement('canvas');
+      crateC.width = 512; crateC.height = 512;
+      const cctx = crateC.getContext('2d');
+      cctx.fillStyle = '#b9773b';
+      cctx.fillRect(0, 0, 512, 512);
+
+      // Serat kayu horizontal
+      for (let y = 0; y < 512; y += 64) {
+        cctx.fillStyle = y % 128 === 0 ? 'rgba(92, 49, 16, 0.14)' : 'rgba(255, 215, 160, 0.1)';
+        cctx.fillRect(0, y, 512, 62);
+        cctx.fillStyle = '#5c3413';
+        cctx.fillRect(0, y, 512, 4);
+      }
+      // Bingkai tebal & papan diagonal
+      cctx.strokeStyle = '#6b3b15';
+      cctx.lineWidth = 42;
+      cctx.strokeRect(21, 21, 470, 470);
+      cctx.lineWidth = 28;
+      cctx.beginPath();
+      cctx.moveTo(36, 36); cctx.lineTo(476, 476);
+      cctx.moveTo(476, 36); cctx.lineTo(36, 476);
+      cctx.stroke();
+
+      // Paku besi di sudut
+      cctx.fillStyle = '#332218';
+      [[42,42],[470,42],[42,470],[470,470],[256,256]].forEach(([nx, ny]) => {
+        cctx.beginPath(); cctx.arc(nx, ny, 9, 0, Math.PI * 2); cctx.fill();
+      });
+      Textures.crate = new THREE.CanvasTexture(crateC);
+      Textures.crate.encoding = THREE.sRGBEncoding;
+
+      // F. Tekstur Kayu Pagar
+      const woodC = document.createElement('canvas');
+      woodC.width = 256; woodC.height = 256;
+      const wctx = woodC.getContext('2d');
+      wctx.fillStyle = '#8b5122';
+      wctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 65; i++) {
+        wctx.fillStyle = i % 2 === 0 ? 'rgba(56, 28, 8, 0.2)' : 'rgba(218, 164, 102, 0.14)';
+        wctx.fillRect(Math.random() * 256, 0, 3 + Math.random() * 6, 256);
+      }
+      Textures.wood = new THREE.CanvasTexture(woodC);
+      Textures.wood.encoding = THREE.sRGBEncoding;
+
+      // G. Tekstur Target Panahan Merah-Putih
+      const targC = document.createElement('canvas');
+      targC.width = 256; targC.height = 256;
+      const tctx = targC.getContext('2d');
+      [
+        { r: 126, c: '#b91c1c' },
+        { r: 118, c: '#ef4444' },
+        { r: 92, c: '#f8fafc' },
+        { r: 66, c: '#ef4444' },
+        { r: 40, c: '#f8fafc' },
+        { r: 20, c: '#facc15' }
+      ].forEach(ring => {
+        tctx.beginPath(); tctx.arc(128, 128, ring.r, 0, Math.PI * 2);
+        tctx.fillStyle = ring.c; tctx.fill();
+      });
+      Textures.target = new THREE.CanvasTexture(targC);
+      Textures.target.encoding = THREE.sRGBEncoding;
+
+      // H. Tekstur Riak Air Sungai
+      const watC = document.createElement('canvas');
+      watC.width = 512; watC.height = 512;
+      const wactx = watC.getContext('2d');
+      wactx.fillStyle = '#0ea5e9';
+      wactx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 120; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        wactx.fillStyle = Math.random() > 0.5 ? 'rgba(186, 230, 253, 0.32)' : 'rgba(3, 105, 161, 0.25)';
+        wactx.beginPath();
+        wactx.ellipse(x, y, 22 + Math.random() * 45, 5 + Math.random() * 8, 0, 0, Math.PI * 2);
+        wactx.fill();
+      }
+      Textures.water = new THREE.CanvasTexture(watC);
+      Textures.water.encoding = THREE.sRGBEncoding;
+      Textures.water.wrapS = THREE.RepeatWrapping;
+      Textures.water.wrapT = THREE.RepeatWrapping;
+      Textures.water.repeat.set(6, 2);
+    }
+
+    // Papan Kayu Gantung dengan Teks Arab Tajam
+    function createBoardTexture(text, isArabic = true) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, '#f8e3b8');
+      grad.addColorStop(0.5, '#ebd098');
+      grad.addColorStop(1, '#d8b06c');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Serat kayu halus
+      ctx.strokeStyle = 'rgba(120, 72, 28, 0.16)';
+      ctx.lineWidth = 4;
+      for (let y = 24; y < 256; y += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(160, y + 6, 350, y - 6, 512, y);
+        ctx.stroke();
+      }
+
+      // Bingkai kayu
+      ctx.strokeStyle = '#633715';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(9, 9, 494, 238);
+
+      // Paku sudut
+      ctx.fillStyle = '#3c1e09';
+      [[28, 28], [484, 28], [28, 228], [484, 228]].forEach(([x, y]) => {
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = '#241103';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (isArabic) {
+        const fontSize = text.length > 13 ? 66 : (text.length > 9 ? 78 : 98);
+        ctx.font = `700 ${fontSize}px "Noto Naskh Arabic", "Amiri", serif`;
+        ctx.fillText(text, 256, 134);
+      } else {
+        ctx.font = '700 48px "Fredoka", sans-serif';
+        ctx.fillText(text, 256, 130);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    // Lingkaran Batu Pasir Ukir di Tanah
+    function createPadTexture(text, state = 'normal') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, 512, 512);
+      const radGrad = ctx.createRadialGradient(230, 220, 30, 256, 256, 244);
+      if (state === 'correct') {
+        radGrad.addColorStop(0, '#fef08a');
+        radGrad.addColorStop(0.6, '#facc15');
+        radGrad.addColorStop(1, '#ca8a04');
+      } else if (state === 'wrong') {
+        radGrad.addColorStop(0, '#fecaca');
+        radGrad.addColorStop(1, '#dc2626');
+      } else {
+        radGrad.addColorStop(0, '#f4ebd9');
+        radGrad.addColorStop(0.75, '#e2d2b5');
+        radGrad.addColorStop(1, '#c5b08d');
+      }
+
+      ctx.beginPath();
+      ctx.arc(256, 256, 240, 0, Math.PI * 2);
+      ctx.fillStyle = radGrad;
+      ctx.fill();
+
+      // Bintik tekstur batu pasir
+      for (let i = 0; i < 140; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.random() * 215;
+        ctx.fillStyle = 'rgba(85, 65, 42, 0.12)';
+        ctx.fillRect(256 + Math.cos(a) * r, 256 + Math.sin(a) * r, 4, 4);
+      }
+
+      // Ukiran tepi batu
+      ctx.lineWidth = 22;
+      ctx.strokeStyle = state === 'correct' ? '#eab308' : (state === 'wrong' ? '#991b1b' : '#a69171');
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(256, 256, 206, 0, Math.PI * 2);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(72, 50, 28, 0.3)';
+      ctx.stroke();
+
+      // Teks Arab tajam di tengah batu
+      ctx.fillStyle = '#241407';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fontSize = text.length > 13 ? 68 : (text.length > 9 ? 82 : 104);
+      ctx.font = `700 ${fontSize}px "Noto Naskh Arabic", "Amiri", serif`;
+      ctx.fillText(text, 256, 262);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    // =========================================================================
+    // 4. VARIABEL GLOBAL THREE.JS & STATUS GAME
+    // =========================================================================
+    let scene, camera, renderer, clock;
+    let worldGroup;
+    let zaid, zahra;
+    let reticleMesh; // Cincin bidik auto-lock 3D
+    let ambientParticles; // Daun berguguran & pollen cahaya
+
+    let gates = [];
+    let rivers = [];
+    let apples = [];
+    let crates = [];
+    let targetBoards = [];
+    let arrows = [];
+    let particles = [];
+    let clouds = [];
+    let swayingFoliage = [];
+    let waterMeshes = [];
+
+    const gameState = {
+      phase: 'menu', // 'menu', 'playing', 'paused', 'victory', 'gameover'
+      score: 0,
+      hearts: 3,
+      maxHearts: 3,
+      fireCharge: 0,
+      gatesCleared: 0,
+      totalAttempts: 0,
+      correctAttempts: 0,
+      activeGateIndex: -1,
+      wrongCooldown: 0,
+      cameraShake: 0,
+      fireworkTimer: 0,
+      learnedIds: new Set()
+    };
+
+    const player = {
+      x: 0,
+      y: 0,
+      z: 4,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      rotY: Math.PI,
+      onGround: true,
+      wasOnGround: true,
+      dashTimer: 0,
+      dashCooldown: 0,
+      shootAnimTimer: 0,
+      walkCycle: 0,
+      stepSoundTimer: 0,
+      scaleY: 1,
+      scaleXZ: 1
+    };
+
+    const input = {
+      keys: {},
+      joyX: 0,
+      joyY: 0,
+      camYawOffset: 0,
+      camPitchOffset: 0,
+      isDraggingCam: false,
+      lastPointerX: 0,
+      lastPointerY: 0
+    };
+
+    const dom = {
+      container: document.getElementById('game-container'),
+      floatingLayer: document.getElementById('floating-layer'),
+      hudLayer: document.getElementById('hud-layer'),
+      startScreen: document.getElementById('start-screen'),
+      dictModal: document.getElementById('dict-modal'),
+      dictList: document.getElementById('dict-list'),
+      pauseModal: document.getElementById('pause-modal'),
+      endScreen: document.getElementById('end-screen'),
+      heartsContainer: document.getElementById('hearts-container'),
+      hudScore: document.getElementById('hud-score'),
+      fireBar: document.getElementById('fire-bar'),
+      firePct: document.getElementById('fire-pct'),
+      btnShoot: document.getElementById('btn-shoot'),
+      btnShootIcon: document.getElementById('btn-shoot-icon'),
+      btnShootLabel: document.getElementById('btn-shoot-label'),
+      missionCard: document.getElementById('mission-card'),
+      missionProgressBadge: document.getElementById('mission-progress-badge'),
+      missionPrompt: document.getElementById('mission-prompt'),
+      dialogBubble: document.getElementById('dialog-bubble'),
+      dialogAvatar: document.getElementById('dialog-avatar'),
+      dialogSpeaker: document.getElementById('dialog-speaker'),
+      dialogText: document.getElementById('dialog-text'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    let dialogHideTimer = null;
+
+    // =========================================================================
+    // 5. INISIALISASI RENDERER PBR SINEMATIK & PENCAHAYAAN 3 LAPIS
+    // =========================================================================
+    function initThree() {
+      generateProceduralTextures();
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xdbe9b4, 0.0115);
+
+      const w = Math.max(window.innerWidth || document.documentElement.clientWidth || 800, 1);
+      const h = Math.max(window.innerHeight || document.documentElement.clientHeight || 450, 1);
+      camera = new THREE.PerspectiveCamera(w < h ? 60 : 50, w / h, 0.1, 320);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      dom.container.appendChild(renderer.domElement);
+
+      clock = new THREE.Clock();
+
+      // Sky Dome Gradient mengikuti pemain
+      const skyGeo = new THREE.SphereGeometry(240, 24, 16);
+      const skyMat = new THREE.MeshBasicMaterial({ map: Textures.sky, side: THREE.BackSide, fog: false });
+      const skyDome = new THREE.Mesh(skyGeo, skyMat);
+      scene.add(skyDome);
+      scene.userData.skyDome = skyDome;
+
+      // Pencahayaan 3 Lapis Realistis
+      const hemiLight = new THREE.HemisphereLight(0xfff4cc, 0x4f8f2c, 0.7);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xffe2a0, 1.7);
+      sunLight.position.set(28, 48, 22);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 1024 : 2048;
+      sunLight.shadow.mapSize.height = sunLight.shadow.mapSize.width;
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 140;
+      const d = 34;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+      scene.userData.sunLight = sunLight;
+
+      // Cahaya aksen lembut dari sisi berlawanan
+      const rimLight = new THREE.DirectionalLight(0xa5e8ff, 0.6);
+      rimLight.position.set(-25, 18, -30);
+      scene.add(rimLight);
+
+      // Pantulan lingkungan dari langit agar material terlihat nyata (kilau, volume)
+      try {
+        const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
+        es.add(new THREE.Mesh(skyGeo, skyMat));
+        scene.environment = pm.fromScene(es, 0.04).texture; pm.dispose();
+      } catch (e) {}
+
+      buildWorld();
+
+      // Relief (bump) pada tekstur kayu, tanah, peti, dsb. agar permukaan terasa bertekstur 3D
+      const procTex = Object.values(Textures);
+      scene.traverse(o => {
+        const m = o.material;
+        if (m && m.isMeshStandardMaterial && m.map && procTex.includes(m.map) && !m.alphaTest && !m.transparent) {
+          m.bumpMap = m.map; m.bumpScale = 0.6; m.needsUpdate = true;
+        }
+      });
+
+      onWindowResize();
+      window.addEventListener('resize', onWindowResize);
+      setupCameraPointerControls();
+    }
+
+    const IS_TOUCH = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    function onWindowResize() {
+      const w = window.innerWidth || document.documentElement.clientWidth || 0;
+      const h = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (w < 10 || h < 10) return;
+      const a = w / h;
+      camera.fov = a < 0.75 ? 68 : (a < 1 ? 60 : 50);
+      camera.aspect = a;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.5 : 2));
+      renderer.setSize(w, h);
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (renderer && camera) onWindowResize();
+      }).observe(document.documentElement);
+    }
+    window.addEventListener('orientationchange', () => setTimeout(onWindowResize, 250));
+
+    // =========================================================================
+    // 6. KARAKTER 3D EKSPRESIF: ZAID & ZAHRA
+    // =========================================================================
+    const CHARS = {
+      zaid:   { name: 'Zaid',   male: 1, skin: 0xf0c29c, hair: 0x15131a, top: 0xf2e9d3, trim: 0xc9a24a, bottom: 0x23304d, cap: 0x15151a, avatar: '👦', info: 'Koko krem, songkok hitam' },
+      fatih:  { name: 'Fatih',  male: 1, skin: 0xc58b5e, hair: 0x2b1b12, top: 0x2d8c80, trim: 0xf3d27a, bottom: 0x3b3430, cap: 0xf4f1e8, avatar: '🧒', info: 'Koko hijau, peci putih' },
+      zahra:  { name: 'Zahra',  male: 0, skin: 0xf3c9a6, top: 0x6d4fb8, hijab: 0xc4b0f4, bottom: 0x4a3a82, bag: 0xf43f5e, avatar: '🧕', info: 'Gamis ungu, ransel merah' },
+      aisyah: { name: 'Aisyah', male: 0, skin: 0xd69c74, top: 0x2b7a58, hijab: 0xf3f6ee, bottom: 0x1f5a41, bag: 0xf59e0b, avatar: '👧', info: 'Gamis hijau, hijab putih' }
+    };
+    const PARTNER = { zaid: 'zahra', fatih: 'aisyah', zahra: 'zaid', aisyah: 'fatih' };
+    const sel = { player: 'zaid', partner: 'zahra' };
+
+    // Karakter proporsional (kepala, leher, telinga, hidung, mata, alis, mulut, lengan bersiku, pakaian detail)
+    const OUTLINE_MAT = new THREE.MeshBasicMaterial({ color: 0x2b1a12, side: THREE.BackSide, fog: false });
+    OUTLINE_MAT.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.016;'); };
+
+    function createCharacter(d) {
+      const g = new THREE.Group(), body = new THREE.Group();
+      g.add(body);
+      const mat = (c, r = 0.8, e = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, emissive: e ? c : 0x000000, emissiveIntensity: e });
+      const skin = new THREE.MeshPhysicalMaterial({ color: d.skin, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.45, emissive: d.skin, emissiveIntensity: 0.1 }), top = mat(d.top, 0.85), bot = mat(d.bottom, 0.85);
+      const trim = mat(d.trim || d.top, 0.4), dark = mat(0x1a1210, 0.5), leather = mat(0x7c451e, 0.55);
+      const add = (p, geo, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => {
+        const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; p.add(o); return o;
+      };
+      const S = (r) => new THREE.SphereGeometry(r, 20, 16);
+      const C = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 14);
+      const lathe = (pts) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 28);
+
+      // Badan & pakaian
+      if (d.male) {
+        add(body, lathe([[0.001,0],[0.2,0],[0.19,0.18],[0.21,0.4],[0.25,0.55],[0.15,0.64],[0.001,0.66]]), top, 0, 0.92, 0, 1, 1, 0.68);
+        add(body, new THREE.BoxGeometry(0.035, 0.6, 0.02), trim, 0, 1.27, 0.147);
+        [1.18, 1.3, 1.42, 1.52].forEach(y => add(body, S(0.02), trim, 0, y, 0.156));
+        const collar = add(body, new THREE.TorusGeometry(0.1, 0.03, 8, 16), trim, 0, 1.58, 0); collar.rotation.x = Math.PI / 2;
+        add(body, new THREE.TorusGeometry(0.2, 0.02, 8, 24), dark, 0, 0.97, 0, 1, 0.68, 1).rotation.x = Math.PI / 2;
+      } else {
+        add(body, lathe([[0.001,0],[0.43,0],[0.4,0.22],[0.32,0.5],[0.22,0.8],[0.17,0.98],[0.19,1.14],[0.22,1.34],[0.13,1.5],[0.001,1.52]]), top, 0, 0.06, 0, 1, 1, 0.85);
+        const sash = add(body, new THREE.TorusGeometry(0.18, 0.022, 8, 24), mat(d.hijab, 0.6), 0, 1.04, 0, 1, 0.85, 1); sash.rotation.x = Math.PI / 2;
+      }
+      add(body, C(0.07, 0.085, 0.16), skin, 0, 1.66, 0);
+
+      // Kepala & wajah
+      add(body, S(0.25), skin, 0, 1.85, 0, 0.94, 1.1, 1.0);
+      add(body, S(0.2), skin, 0, 1.74, 0.035, 0.95, 0.9, 0.95);
+      if (d.male) [-1, 1].forEach(sx => add(body, S(0.05), skin, sx * 0.235, 1.84, 0, 0.5, 1, 0.8));
+      add(body, S(0.04), skin, 0, 1.8, 0.245, 0.9, 1, 1.1);
+      [-1, 1].forEach(sx => {
+        const x = sx * 0.09;
+        add(body, S(0.045), mat(0xffffff, 0.3), x, 1.86, 0.215, 1, 0.85, 0.5);
+        add(body, S(0.028), mat(0x3b2418, 0.2), x, 1.86, 0.235, 1, 1, 0.5);
+        add(body, S(0.012), new THREE.MeshBasicMaterial({ color: 0xffffff }), x + 0.01, 1.87, 0.25);
+        const br = add(body, new THREE.BoxGeometry(0.1, 0.016, 0.016), mat(d.hair || 0x2a1a14, 0.6), x, 1.925, 0.225); br.rotation.z = -sx * 0.12;
+        add(body, S(0.05), new THREE.MeshBasicMaterial({ color: 0xff8a8a, transparent: true, opacity: 0.22 }), sx * 0.14, 1.79, 0.2, 1, 0.6, 0.3);
+      });
+      const mouth = add(body, new THREE.TorusGeometry(0.04, 0.008, 6, 12, Math.PI), mat(0xb8575a, 0.5), 0, 1.745, 0.232);
+      mouth.rotation.z = Math.PI;
+
+      // Rambut + songkok/peci (laki-laki) atau hijab berlipat (perempuan)
+      if (d.male) {
+        const hairM = mat(d.hair, 0.4);
+        const hr = add(body, new THREE.SphereGeometry(0.262, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM, 0, 1.86, -0.01, 0.96, 1.1, 1.03); hr.rotation.x = -0.15;
+        add(body, C(0.235, 0.255, 0.2), mat(d.cap, 0.9), 0, 2.07, 0.0);
+        const band = add(body, new THREE.TorusGeometry(0.245, 0.012, 6, 24), trim, 0, 1.98, 0); band.rotation.x = Math.PI / 2;
+      } else {
+        const hm = mat(d.hijab, 0.8);
+        add(body, S(0.285), hm, 0, 1.85, -0.09, 0.98, 1.1, 1.0);
+        add(body, new THREE.TorusGeometry(0.215, 0.04, 10, 28), hm, 0, 1.84, 0.17, 0.9, 1.12, 1);
+        add(body, new THREE.ConeGeometry(0.36, 0.62, 22), hm, 0, 1.46, -0.04, 1, 1, 0.8);
+      }
+
+      // Kaki (pivot di pinggul)
+      const mkLeg = (x) => {
+        const l = new THREE.Group(); l.position.set(x, 0.95, 0);
+        add(l, C(0.095, 0.072, 0.92), bot, 0, -0.46, 0);
+        add(l, S(0.09), mat(0x4a2c17, 0.6), 0, -0.9, 0.05, 1, 0.7, 1.7);
+        body.add(l); return l;
+      };
+      const leftLeg = mkLeg(-0.11), rightLeg = mkLeg(0.11);
+
+      // Lengan bersiku (pivot di bahu)
+      const mkArm = (x) => {
+        const a = new THREE.Group(); a.position.set(x, 1.52, 0); a.rotation.z = x < 0 ? 0.08 : -0.08;
+        add(a, C(0.062, 0.052, 0.3), top, 0, -0.15, 0);
+        add(a, S(0.054), top, 0, -0.3, 0);
+        const fore = new THREE.Group(); fore.position.y = -0.3; fore.rotation.x = -0.2; a.add(fore);
+        add(fore, C(0.052, 0.042, 0.28), top, 0, -0.14, 0);
+        add(fore, C(0.046, 0.046, 0.03), trim, 0, -0.27, 0);
+        add(fore, S(0.046), skin, 0, -0.32, 0);
+        body.add(a); return a;
+      };
+      const leftArm = mkArm(d.male ? -0.28 : -0.25), rightArm = mkArm(d.male ? 0.28 : 0.25);
+
+      // Perlengkapan: tabung panah (laki-laki) / ransel (perempuan)
+      if (d.male) {
+        const q = add(body, C(0.09, 0.07, 0.6), leather, 0.1, 1.3, -0.2); q.rotation.z = -0.3;
+        const sh = mat(0xd4a359, 0.6), fe = mat(0xef4444, 0.5);
+        for (let i = -1; i <= 1; i++) {
+          add(body, C(0.012, 0.012, 0.26), sh, 0.19 + i * 0.04, 1.65, -0.2);
+          add(body, new THREE.ConeGeometry(0.035, 0.12, 6), fe, 0.19 + i * 0.04, 1.78, -0.2);
+        }
+        const strap = add(body, new THREE.BoxGeometry(0.06, 0.7, 0.3), leather, 0, 1.25, 0); strap.rotation.z = 0.6;
+      } else {
+        add(body, new THREE.BoxGeometry(0.4, 0.46, 0.2), mat(d.bag, 0.5), 0, 1.22, -0.25);
+        add(body, new THREE.BoxGeometry(0.28, 0.18, 0.05), mat(0xffe4e6, 0.55), 0, 1.12, -0.36);
+      }
+
+      // Busur (muncul saat memanah)
+      const bow = new THREE.Group();
+      const wood = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.036, 8, 18, Math.PI), mat(0x78350f, 0.45));
+      wood.rotation.y = Math.PI / 2;
+      const str = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.84, 6), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+      str.position.z = -0.02;
+      bow.add(wood, str); bow.position.set(0, -0.55, 0.3); bow.visible = false;
+      leftArm.add(bow);
+
+      // Garis tepi gelap ala kartun 3D agar karakter tampak menonjol dari latar
+      const olList = [];
+      g.traverse(o => {
+        if (o.isMesh && o.material.isMeshStandardMaterial) {
+          o.geometry.computeBoundingSphere();
+          if (o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) > 0.07) olList.push(o);
+        }
+      });
+      olList.forEach(o => { const ol = new THREE.Mesh(o.geometry, OUTLINE_MAT); o.add(ol); });
+
+      g.userData = { bodyPivot: body, leftLeg, rightLeg, leftArm, rightArm, bowGroup: bow, walkCycle: 0, cheerTimer: 0 };
+      return g;
+    }
+
+    // Foto kecil tiap karakter untuk layar pilih karakter
+    function makeCharThumbs() {
+      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      r.setSize(200, 260); r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping;
+      const sc = new THREE.Scene();
+      sc.add(new THREE.HemisphereLight(0xffffff, 0x6a8f5a, 1.0));
+      const dl = new THREE.DirectionalLight(0xfff0d0, 1.5); dl.position.set(2, 4, 5); sc.add(dl);
+      const cam = new THREE.PerspectiveCamera(30, 200 / 260, 0.1, 50);
+      cam.position.set(1.7, 1.5, 6.4); cam.lookAt(0, 1.08, 0);
+      const out = {};
+      Object.keys(CHARS).forEach(k => {
+        const c = createCharacter(CHARS[k]); c.rotation.y = -0.45; sc.add(c);
+        r.render(sc, cam); out[k] = r.domElement.toDataURL('image/png'); sc.remove(c);
+      });
+      r.dispose();
+      return out;
+    }
+
+    function swapCharacters() {
+      worldGroup.remove(zaid, zahra);
+      zaid = createCharacter(CHARS[sel.player]); zaid.position.set(0, 0, 4);
+      zahra = createCharacter(CHARS[sel.partner]); zahra.position.set(-1.35, 0, 6.2);
+      worldGroup.add(zaid, zahra);
+    }
+
+    function initCharSelect() {
+      const thumbs = makeCharThumbs(), grid = document.getElementById('char-grid'), info = document.getElementById('char-info');
+      const paint = () => {
+        grid.querySelectorAll('button').forEach(btn => {
+          const on = btn.dataset.k === sel.player;
+          btn.className = 'rounded-2xl border-2 p-1 transition active:scale-95 ' + (on ? 'border-emerald-500 bg-emerald-100 shadow-lg -translate-y-0.5' : 'border-slate-200 bg-white/70 hover:border-emerald-300');
+        });
+        info.textContent = `${CHARS[sel.player].name}: ${CHARS[sel.player].info}. Temanmu: ${CHARS[sel.partner].name}`;
+      };
+      Object.keys(CHARS).forEach(k => {
+        const btn = document.createElement('button');
+        btn.dataset.k = k;
+        btn.innerHTML = `<img src="${thumbs[k]}" alt="${CHARS[k].name}" class="w-full object-contain" style="aspect-ratio:200/260" draggable="false"><div class="text-xs font-bold text-slate-800">${CHARS[k].name}</div>`;
+        btn.addEventListener('click', () => { sel.player = k; sel.partner = PARTNER[k]; swapCharacters(); paint(); });
+        grid.appendChild(btn);
+      });
+      paint();
+    }
+
+    // =========================================================================
+    // 7. PEMBANGUNAN DUNIA 3D REALISTIS (BAMBU, SUNGAI, GERBANG, PETI, TARGET)
+    // =========================================================================
+    function buildWorld() {
+      if (worldGroup) scene.remove(worldGroup);
+      worldGroup = new THREE.Group();
+      scene.add(worldGroup);
+
+      gates = [];
+      rivers = [];
+      apples = [];
+      crates = [];
+      targetBoards = [];
+      arrows = [];
+      particles = [];
+      clouds = [];
+      swayingFoliage = [];
+      waterMeshes = [];
+
+      // 1. Medan Rumput Luas Bertekstur
+      const grassGeo = new THREE.PlaneGeometry(180, 520, 1, 1);
+      const grassMat = new THREE.MeshStandardMaterial({
+        map: Textures.grass,
+        color: 0xe2f2a8,
+        roughness: 0.92,
+        metalness: 0.0
+      });
+      const grass = new THREE.Mesh(grassGeo, grassMat);
+      grass.rotation.x = -Math.PI / 2;
+      grass.position.set(0, -0.05, -200);
+      grass.receiveShadow = true;
+      worldGroup.add(grass);
+
+      // 2. Jalan Setapak Tanah Realistis (terbagi antar sungai)
+      const segments = [
+        { z1: 20, z2: RIVER_Z_CONFIGS[0].zStart },
+        { z1: RIVER_Z_CONFIGS[0].zEnd, z2: RIVER_Z_CONFIGS[1].zStart },
+        { z1: RIVER_Z_CONFIGS[1].zEnd, z2: FINISH_Z - 32 }
+      ];
+      segments.forEach(seg => {
+        const len = Math.abs(seg.z1 - seg.z2);
+        const centerZ = (seg.z1 + seg.z2) / 2;
+
+        const dirtTex = Textures.dirt.clone();
+        dirtTex.needsUpdate = true;
+        dirtTex.repeat.set(1, len / 10);
+
+        const bumpTex = Textures.dirtBump.clone();
+        bumpTex.needsUpdate = true;
+        bumpTex.repeat.set(1, len / 10);
+
+        const dirtMat = new THREE.MeshStandardMaterial({
+          map: dirtTex,
+          bumpMap: bumpTex,
+          bumpScale: 0.08,
+          roughness: 0.9
+        });
+        const pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(PATH_HALF_WIDTH * 2.15, len), dirtMat);
+        pathMesh.rotation.x = -Math.PI / 2;
+        pathMesh.position.set(0, 0.01, centerZ);
+        pathMesh.receiveShadow = true;
+        worldGroup.add(pathMesh);
+      });
+
+      // 3. Perbukitan & Pegunungan Siluet Hijau-Kebiruan di Kejauhan
+      const hillMat = new THREE.MeshStandardMaterial({ color: 0x57a037, roughness: 0.95 });
+      const mountainMat = new THREE.MeshStandardMaterial({ color: 0x5f8f8a, roughness: 0.95 });
+      for (let z = 20; z > -430; z -= 24) {
+        [-1, 1].forEach(side => {
+          const h = new THREE.Mesh(new THREE.SphereGeometry(11 + (Math.abs(z * 7) % 7), 14, 10), hillMat);
+          h.scale.set(1.25, 0.5, 1.4);
+          h.position.set(side * (20 + (Math.abs(z * 5) % 8)), -1.4, z);
+          h.receiveShadow = true;
+          worldGroup.add(h);
+
+          if (Math.abs(z) % 48 === 0) {
+            const mtn = new THREE.Mesh(new THREE.ConeGeometry(28 + (Math.abs(z) % 12), 36 + (Math.abs(z) % 18), 7), mountainMat);
+            mtn.position.set(side * (62 + (Math.abs(z * 3) % 18)), 14, z - 10);
+            worldGroup.add(mtn);
+          }
+        });
+      }
+
+      // 4. Hutan Bambu Bergoyang, Pinus, Semak, Batu Berlumut & Bunga Liar
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x7b877d, roughness: 0.9 });
+      const bushMat = new THREE.MeshStandardMaterial({ color: 0x3d8f2f, roughness: 0.85 });
+      const flowerColors = [0xfef08a, 0xf472b6, 0xffffff, 0xfb923c];
+
+      for (let z = 14; z > -415; z -= 4.2) {
+        const inRiver = RIVER_Z_CONFIGS.some(r => z < r.zStart + 1.5 && z > r.zEnd - 1.5);
+        if (inRiver) continue;
+
+        [-1, 1].forEach(side => {
+          // Semak belukar & batu alam di tepi jalan
+          if (Math.floor(Math.abs(z)) % 6 === 0) {
+            const sx = side * (PATH_HALF_WIDTH + 1.05);
+            const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), bushMat);
+            bush.scale.set(1.2, 0.75, 1.1);
+            bush.position.set(sx, 0.32, z + 0.8);
+            bush.castShadow = true;
+            worldGroup.add(bush);
+          }
+
+          if (Math.floor(Math.abs(z)) % 10 === 0) {
+            const rx = side * (PATH_HALF_WIDTH + 0.9);
+            const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), rockMat);
+            rock.scale.set(1.3, 0.65, 1.0);
+            rock.position.set(rx, 0.18, z - 0.5);
+            worldGroup.add(rock);
+
+            // Bunga liar kecil
+            const fCol = flowerColors[Math.floor(Math.abs(z)) % flowerColors.length];
+            const fl = new THREE.Mesh(
+              new THREE.SphereGeometry(0.12, 6, 6),
+              new THREE.MeshBasicMaterial({ color: fCol })
+            );
+            fl.position.set(rx - side * 0.35, 0.18, z - 0.1);
+            worldGroup.add(fl);
+          }
+        });
+      }
+
+      buildRealForest();
+
+      // 5. Awan 3D Lembut di Langit
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+      for (let i = 0; i < 28; i++) {
+        const cg = new THREE.Group();
+        const s1 = new THREE.Mesh(new THREE.SphereGeometry(2.8, 12, 10), cloudMat);
+        const s2 = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 8), cloudMat);
+        s2.position.set(2.4, -0.35, 0.2);
+        const s3 = new THREE.Mesh(new THREE.SphereGeometry(2.0, 10, 8), cloudMat);
+        s3.position.set(-2.3, -0.4, -0.2);
+        cg.add(s1, s2, s3);
+        cg.position.set((Math.random() - 0.5) * 90, 26 + Math.random() * 12, 16 - i * 16);
+        cg.userData.speed = 0.35 + Math.random() * 0.45;
+        worldGroup.add(cg);
+        clouds.push(cg);
+      }
+
+      // 6. Daun Bambu Berguguran & Partikel Cahaya Matahari (Pollen)
+      createAmbientParticles();
+
+      // 7. 12 Gerbang Mufrodat Ta'aruf
+      MUFRODAT_DATA.forEach((item, idx) => {
+        createMufrodatGate(item, idx, GATE_Z_POSITIONS[idx]);
+      });
+
+      // 8. 2 Sungai Berkilau & Jembatan Bambu
+      RIVER_Z_CONFIGS.forEach((cfg, idx) => {
+        createRiverChallenge(cfg, idx);
+      });
+
+      // 9. Peti Kayu, Tumpukan Peti, Papan Target Panahan & Apel Merah
+      populateCratesTargetsApples();
+
+      // 10. Garis Finish Festival
+      createFinishArch(FINISH_Z);
+
+      // 11. Indikator Auto-Lock Target 3D (Cincin Kuning-Merah Berdenyut)
+      reticleMesh = new THREE.Group();
+      const outerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.95, 0.065, 8, 28),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, depthTest: false })
+      );
+      const innerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.62, 0.045, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0xef4444, depthTest: false })
+      );
+      reticleMesh.add(outerRing, innerRing);
+      reticleMesh.renderOrder = 999;
+      reticleMesh.visible = false;
+      worldGroup.add(reticleMesh);
+
+      // 12. Karakter Zaid & Zahra
+      zaid = createCharacter(CHARS[sel.player]);
+      zaid.position.set(0, 0, 4);
+      worldGroup.add(zaid);
+
+      zahra = createCharacter(CHARS[sel.partner]);
+      zahra.position.set(-1.35, 0, 6.2);
+      worldGroup.add(zahra);
+    }
+
+    function buildRealForest() {
+      let seed = 1337;
+      const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const inRiver = z => RIVER_Z_CONFIGS.some(r => z < r.zStart + 3 && z > r.zEnd - 3);
+      const cv = (w, h, fn) => {
+        const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h);
+        const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+      };
+      const bark = cv(128, 256, (x, w, h) => {
+        x.fillStyle = '#5b4030'; x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${R() > 0.5 ? '30,20,12' : '140,110,80'},${0.15 + R() * 0.25})`; x.fillRect(R() * w, 0, 1 + R() * 4, h); }
+        for (let i = 0; i < 30; i++) { x.fillStyle = 'rgba(70,110,50,0.25)'; x.fillRect(R() * w, R() * h, 6 + R() * 10, 2); }
+      });
+      bark.wrapS = bark.wrapT = THREE.RepeatWrapping; bark.repeat.set(2, 3);
+      const tuft = cv(128, 128, (x, w, h) => {
+        for (let i = 0; i < 14; i++) {
+          const bx = 10 + R() * 108, hh = 50 + R() * 70, gr = x.createLinearGradient(0, h, 0, h - hh);
+          gr.addColorStop(0, '#2f6b25'); gr.addColorStop(1, '#9fd15a'); x.fillStyle = gr;
+          x.beginPath(); x.moveTo(bx - 4, h);
+          x.quadraticCurveTo(bx + (R() - 0.5) * 20, h - hh * 0.6, bx + (R() - 0.5) * 30, h - hh);
+          x.quadraticCurveTo(bx + 2, h - hh * 0.5, bx + 4, h); x.fill();
+        }
+      });
+      const mist = cv(128, 128, (x, w, h) => {
+        const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gr.addColorStop(0, 'rgba(235,248,240,0.5)'); gr.addColorStop(1, 'rgba(235,248,240,0)');
+        x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      });
+
+      const dummy = new THREE.Object3D(), col = new THREE.Color();
+      const inst = (geo, mat, list, shadow) => {
+        const m = new THREE.InstancedMesh(geo, mat, list.length);
+        list.forEach((o, i) => {
+          dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0);
+          dummy.scale.set(o.sx, o.sy === undefined ? o.sx : o.sy, o.sz === undefined ? o.sx : o.sz);
+          dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
+          if (o.c !== undefined) m.setColorAt(i, col.setHex(o.c));
+        });
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+        m.castShadow = !!shadow; m.receiveShadow = true; m.frustumCulled = false;
+        worldGroup.add(m); return m;
+      };
+
+      // Pohon rindang: batang berkulit + tajuk daun bergerombol (3 lapis kedalaman)
+      const trunks = [], roots = [], crowns = [], leafCols = [0x7bb83a, 0x5aa332, 0x3f8a2c, 0xa6c93f, 0x2f7a35];
+      for (let z = 16; z > -420; z -= 5.5) {
+        if (inRiver(z)) continue;
+        [-1, 1].forEach(side => {
+          for (let ly = 0; ly < 3; ly++) {
+            const x = side * (PATH_HALF_WIDTH + 3.2 + ly * 6.5 + R() * 4), zz = z + (R() - 0.5) * 5;
+            const h = 10 + R() * 7 + ly * 1.5, r = 0.85 + R() * 0.7 - ly * 0.12, cs = 4 + R() * 2;
+            trunks.push({ x, y: h / 2, z: zz, sx: r, sy: h, sz: r, ry: R() * 6, rz: side * 0.12 + (R() - 0.5) * 0.08 });
+            for (let k = 0; k < 5; k++) { const an = k * 1.26 + R(); roots.push({ x: x + Math.cos(an) * r * 0.9, y: 0.6, z: zz + Math.sin(an) * r * 0.9, sx: r * 0.5, sy: 2 + R(), sz: r * 0.5, rx: Math.sin(an) * 0.95, rz: -Math.cos(an) * 0.95 }); }
+            for (let k = 0; k < 5; k++) crowns.push({
+              x: x - side * (h * 0.1 + (ly === 0 ? 2 + R() * 2.5 : 0)) + (R() - 0.5) * cs * 1.2, y: h * (0.72 + k * 0.06) + R() * 1.5, z: zz + (R() - 0.5) * cs * 1.2,
+              sx: cs * (0.7 + R() * 0.5), sy: cs * (0.55 + R() * 0.3), sz: cs * (0.7 + R() * 0.5), ry: R() * 6, c: leafCols[(R() * 5) | 0]
+            });
+          }
+        });
+      }
+      const ico = new THREE.IcosahedronGeometry(1, 1), p = ico.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), zq = p.getZ(i), f = 1 + 0.18 * Math.sin(x * 7.1 + y * 5.3 + zq * 9.7);
+        p.setXYZ(i, x * f, y * f, zq * f);
+      }
+      ico.computeVertexNormals();
+      inst(new THREE.CylinderGeometry(0.65, 1, 1, 9), new THREE.MeshStandardMaterial({ map: bark, roughness: 0.95 }), trunks, true);
+      inst(new THREE.ConeGeometry(1, 1, 7), new THREE.MeshStandardMaterial({ map: bark, roughness: 0.95 }), roots, true);
+      inst(ico, new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), crowns, true);
+
+      // Rumput liar & pakis di lantai hutan
+      const tl = [];
+      for (let z = 18; z > -420; z -= 1.1) {
+        if (inRiver(z)) continue;
+        [-1, 1].forEach(side => {
+          for (let k = 0; k < 2; k++) {
+            const x = side * (PATH_HALF_WIDTH + 0.2 + R() * (k ? 12 : 2.2)), sc = k ? 1.4 + R() * 1.2 : 0.8 + R() * 0.9;
+            tl.push({ x, y: sc * 0.5, z: z + R() - 0.5, sx: sc * 1.3, sy: sc, sz: 1, ry: R() * 3.14, c: [0xffffff, 0xd8f0a8, 0xb8d890, 0x9cc77a][(R() * 4) | 0] });
+          }
+        });
+      }
+      const tuftMat = new THREE.MeshStandardMaterial({ map: tuft, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 1 });
+      const tg = new THREE.PlaneGeometry(1, 1);
+      inst(tg, tuftMat, tl, false);
+      inst(tg, tuftMat, tl.map(o => Object.assign({}, o, { ry: o.ry + Math.PI / 2 })), false);
+
+      // Batu berlumut & batang pohon tumbang
+      const rocks = [], logs = [];
+      for (let i = 0; i < 70; i++) {
+        const z = 14 - R() * 420; if (inRiver(z)) continue;
+        const sc = 0.4 + R() * 0.8;
+        rocks.push({ x: (R() > 0.5 ? 1 : -1) * (PATH_HALF_WIDTH + 0.8 + R() * 9), y: sc * 0.3, z, sx: sc * 1.3, sy: sc * 0.7, sz: sc, ry: R() * 6, c: [0x7b877d, 0x66795f, 0x5d7a55][(R() * 3) | 0] });
+      }
+      for (let i = 0; i < 12; i++) {
+        const z = 10 - R() * 400; if (inRiver(z)) continue;
+        logs.push({ x: (R() > 0.5 ? 1 : -1) * (PATH_HALF_WIDTH + 2.5 + R() * 6), y: 0.3, z, sx: 0.32, sy: 3 + R() * 2, sz: 0.32, rz: Math.PI / 2, ry: R() * 3 });
+      }
+      for (let i = 0; i < 40; i++) {
+        const z = 14 - R() * 420; if (inRiver(z)) continue;
+        const sc = 1.1 + R() * 1.2;
+        rocks.push({ x: (R() > 0.5 ? 1 : -1) * (PATH_HALF_WIDTH + 1.4 + R() * 4), y: sc * 0.35, z, sx: sc * 1.3, sy: sc * 0.8, sz: sc, ry: R() * 6, c: [0x8a9484, 0x6f8a5a, 0x5d7a55][(R() * 3) | 0] });
+      }
+      inst(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true }), rocks, true);
+      inst(new THREE.CylinderGeometry(1, 1, 1, 10), new THREE.MeshStandardMaterial({ map: bark, roughness: 0.95 }), logs, true);
+
+      // Jalan setapak batu pijakan
+      const stones = [];
+      for (let z = 14; z > -415; z -= 1.15) {
+        if (inRiver(z) || GATE_Z_POSITIONS.some(g => Math.abs(z - g) < 3.4)) continue;
+        const sc = 0.45 + R() * 0.3;
+        stones.push({ x: Math.sin(z * 0.35) * 1.3 + (R() - 0.5) * 0.5, y: 0.045, z, sx: sc * 1.2, sy: 1, sz: sc, ry: R() * 6, c: [0xcfc0a0, 0xbfae8c, 0xd8cdb0][(R() * 3) | 0] });
+      }
+      inst(new THREE.CylinderGeometry(0.5, 0.56, 0.08, 9), new THREE.MeshStandardMaterial({ roughness: 0.9 }), stones, false);
+
+      // Daun tropis besar di tepi jalan
+      const leafTex = cv(128, 128, (x, w, h) => {
+        const gr = x.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#1f6b4a'); gr.addColorStop(1, '#6fcf6a');
+        x.fillStyle = gr; x.beginPath(); x.moveTo(64, 124); x.bezierCurveTo(8, 90, 10, 30, 64, 4); x.bezierCurveTo(118, 30, 120, 90, 64, 124); x.fill();
+        x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(64, 120); x.lineTo(64, 12); x.stroke();
+      });
+      const bl = [];
+      for (let i = 0; i < 260; i++) {
+        const z = 16 - R() * 430; if (inRiver(z)) continue;
+        const sc = 1.3 + R() * 1.6;
+        bl.push({ x: (R() > 0.5 ? 1 : -1) * (PATH_HALF_WIDTH + 0.3 + R() * 3.5), y: sc * 0.4, z, sx: sc, sy: sc * 1.3, sz: 1, rx: -0.5 - R() * 0.5, ry: R() * 6, c: [0x3f9a6a, 0x5fb04a, 0x2f8a5a][(R() * 3) | 0] });
+      }
+      inst(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.8 }), bl, false);
+
+      // Bunga liar oranye, putih, kuning, merah muda
+      const stems = [], blooms = [];
+      for (let i = 0; i < 420; i++) {
+        const z = 16 - R() * 430; if (inRiver(z)) continue;
+        const x = (R() > 0.5 ? 1 : -1) * (PATH_HALF_WIDTH + 0.3 + R() * 7), hg = 0.35 + R() * 0.4;
+        stems.push({ x, y: hg / 2, z, sx: 0.02, sy: hg, sz: 0.02 });
+        blooms.push({ x, y: hg, z, sx: 0.11 + R() * 0.06, sy: 0.09, sz: 0.11 + R() * 0.06, c: [0xff8a1f, 0xffffff, 0xffd23f, 0xf472b6][(R() * 4) | 0] });
+      }
+      inst(new THREE.CylinderGeometry(1, 1, 1, 5), new THREE.MeshStandardMaterial({ color: 0x3f8f2f }), stems, false);
+      inst(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.6 }), blooms, false);
+
+      // Bercak cahaya matahari di tanah
+      const spots = [];
+      for (let i = 0; i < 110; i++) spots.push({ x: (R() - 0.5) * 22, y: 0.07, z: 14 - R() * 420, sx: 2 + R() * 2.5, sy: 1, sz: 2 + R() * 2.5, rx: -Math.PI / 2 });
+      inst(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mist, color: 0xffe9a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9 }), spots, false);
+
+      // Berkas sinar matahari menembus tajuk & kabut tipis di lantai hutan
+      const shaftMat = new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      const mistMat = new THREE.MeshBasicMaterial({ map: mist, transparent: true, depthWrite: false, opacity: 0.8 });
+      for (let z = 10; z > -400; z -= 22) {
+        if (inRiver(z)) continue;
+        const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 2.6, 26, 14, 1, true), shaftMat);
+        sh.position.set((R() - 0.5) * 18, 12, z); sh.rotation.z = 0.35; worldGroup.add(sh);
+        const ms = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), mistMat);
+        ms.rotation.x = -Math.PI / 2; ms.position.set((R() - 0.5) * 6, 0.5 + R() * 0.3, z - 10); worldGroup.add(ms);
+      }
+    }
+
+    function createAmbientParticles() {
+      const count = 90;
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const cGold = new THREE.Color(0xfef08a);
+      const cLeaf = new THREE.Color(0xf59e0b);
+
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 24;
+        positions[i * 3 + 1] = 0.5 + Math.random() * 10;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 32;
+        const c = i % 2 === 0 ? cGold : cLeaf;
+        colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.22,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.85
+      });
+      ambientParticles = new THREE.Points(geo, mat);
+      worldGroup.add(ambientParticles);
+    }
+
+    // Membuat 1 Gerbang Pagar Kayu Terbelah + 3 Papan Gantung + 3 Lingkaran Batu
+    function createMufrodatGate(item, index, zPos) {
+      const gateGroup = new THREE.Group();
+      gateGroup.position.set(0, 0, zPos);
+
+      const pool = MUFRODAT_DATA.filter(m => m.id !== item.id);
+      shuffleArray(pool);
+      const choices = [item, pool[0], pool[1]];
+      shuffleArray(choices);
+
+      const fenceMat = new THREE.MeshStandardMaterial({ map: Textures.wood, roughness: 0.85 });
+
+      // Pagar dibagi 2 sayap (kiri & kanan) agar bisa terbuka/terbelah mulus saat dijawab benar!
+      const leftWing = new THREE.Group();
+      leftWing.position.set(-4.8, 0, 0);
+      const rightWing = new THREE.Group();
+      rightWing.position.set(4.8, 0, 0);
+
+      for (let i = 0; i < 6; i++) {
+        const pL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.45, 0.22), fenceMat);
+        pL.position.set(i * 0.88 + 0.2, 1.22, 0);
+        pL.castShadow = true;
+        leftWing.add(pL);
+
+        const pR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.45, 0.22), fenceMat);
+        pR.position.set(-(i * 0.88 + 0.2), 1.22, 0);
+        pR.castShadow = true;
+        rightWing.add(pR);
+      }
+      [0.72, 1.9].forEach(ry => {
+        const rL = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.24, 0.28), fenceMat);
+        rL.position.set(2.4, ry, 0.02);
+        leftWing.add(rL);
+
+        const rR = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.24, 0.28), fenceMat);
+        rR.position.set(-2.4, ry, 0.02);
+        rightWing.add(rR);
+      });
+      gateGroup.add(leftWing, rightWing);
+
+      // 3 Papan Kayu Gantung & 3 Lingkaran Batu Besar di Tanah
+      const laneXs = [-3.05, 0, 3.05];
+      const pads = [];
+      const boards = [];
+
+      choices.forEach((choice, cIdx) => {
+        const x = laneXs[cIdx];
+        const isCorrect = choice.id === item.id;
+
+        const boardTex = createBoardTexture(choice.arabic, true);
+        const boardMat = new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.65 });
+        const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(2.45, 1.28, 0.16), boardMat);
+        boardMesh.position.set(x, 1.32, 0.28);
+        boardMesh.castShadow = true;
+        gateGroup.add(boardMesh);
+        boards.push({ mesh: boardMesh, text: choice.arabic });
+
+        const padTex = createPadTexture(choice.arabic, 'normal');
+        const padGeo = new THREE.CylinderGeometry(1.22, 1.28, 0.16, 28);
+        const padSideMat = new THREE.MeshStandardMaterial({ color: 0xa69171, roughness: 0.9 });
+        const padTopMat = new THREE.MeshStandardMaterial({ map: padTex, roughness: 0.78 });
+        const padMesh = new THREE.Mesh(padGeo, [padSideMat, padTopMat, padSideMat]);
+        padMesh.position.set(x, 0.08, 3.05);
+        padMesh.receiveShadow = true;
+        gateGroup.add(padMesh);
+
+        pads.push({
+          worldX: x,
+          worldZ: zPos + 3.05,
+          isCorrect,
+          choice,
+          mesh: padMesh,
+          topMat: padTopMat,
+          shakeTimer: 0
+        });
+      });
+
+      worldGroup.add(gateGroup);
+
+      gates.push({
+        index,
+        item,
+        zPos,
+        leftWing,
+        rightWing,
+        boards,
+        pads,
+        cleared: false,
+        openProgress: 0,
+        announced: false
+      });
+    }
+
+    // Membuat Sungai Berkilau + Batang Bambu Tinggi + Tali Merah Miring + Pasak Tanah
+    function createRiverChallenge(cfg, idx) {
+      const riverGroup = new THREE.Group();
+      const riverLen = Math.abs(cfg.zEnd - cfg.zStart);
+      const centerZ = (cfg.zStart + cfg.zEnd) / 2;
+
+      // Dasar sungai gelap sedikit di bawah air
+      const bed = new THREE.Mesh(
+        new THREE.PlaneGeometry(110, riverLen + 1),
+        new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.95 })
+      );
+      bed.rotation.x = -Math.PI / 2;
+      bed.position.set(0, -0.35, centerZ);
+      riverGroup.add(bed);
+
+      // Air sungai biru-toska transparan berkilau
+      const wTex = Textures.water.clone();
+      wTex.needsUpdate = true;
+      const waterMat = new THREE.MeshStandardMaterial({
+        map: wTex,
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.22,
+        roughness: 0.15,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.88
+      });
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(110, riverLen), waterMat);
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(0, -0.02, centerZ);
+      riverGroup.add(water);
+      waterMeshes.push({ mesh: water, tex: wTex });
+
+      // Tepian berbusa putih + batu sungai
+      const foamMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.75 });
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+      [cfg.zStart - 0.35, cfg.zEnd + 0.35].forEach(fz => {
+        const foam = new THREE.Mesh(new THREE.PlaneGeometry(110, 0.72), foamMat);
+        foam.rotation.x = -Math.PI / 2;
+        foam.position.set(0, 0.015, fz);
+        riverGroup.add(foam);
+
+        for (let sx = -7; sx <= 7; sx += 3.2) {
+          if (Math.abs(sx) < 2.2) continue;
+          const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), stoneMat);
+          st.scale.set(1.2, 0.55, 1.0);
+          st.position.set(sx, 0.1, fz);
+          riverGroup.add(st);
+        }
+      });
+
+      // Batang Bambu Sangat Tinggi yang akan rebah menjadi jembatan
+      const pivot = new THREE.Group();
+      pivot.position.set(0, 0.22, cfg.zStart + 0.45);
+      const bridgeLen = riverLen + 2.8;
+      const thickBambooMat = new THREE.MeshStandardMaterial({
+        map: Textures.bamboo,
+        roughness: 0.35
+      });
+      const tieMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
+
+      [-0.68, 0, 0.68].forEach(ox => {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, bridgeLen, 12), thickBambooMat);
+        log.position.set(ox, bridgeLen / 2, 0);
+        log.castShadow = true;
+        log.receiveShadow = true;
+        pivot.add(log);
+      });
+      for (let ry = 2.4; ry < bridgeLen; ry += 3.4) {
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.22, 0.78), tieMat);
+        tie.position.set(0, ry, 0);
+        pivot.add(tie);
+      }
+      const topLeaf = new THREE.Mesh(
+        new THREE.ConeGeometry(1.6, 3.0, 7),
+        new THREE.MeshStandardMaterial({ color: 0x2e8b3c, roughness: 0.75 })
+      );
+      topLeaf.position.set(0, bridgeLen + 0.8, 0);
+      pivot.add(topLeaf);
+      riverGroup.add(pivot);
+
+      // Pasak Kayu di Tanah + Tali Merah Miring + Cincin Target pada Tali
+      const stakeX = cfg.side * 3.8;
+      const stakeZ = cfg.zStart + 2.2;
+      const stake = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.2, 1.35, 8),
+        new THREE.MeshStandardMaterial({ map: Textures.wood, roughness: 0.85 })
+      );
+      stake.position.set(stakeX, 0.6, stakeZ);
+      stake.rotation.z = -cfg.side * 0.22;
+      stake.castShadow = true;
+      riverGroup.add(stake);
+
+      const ropeStart = new THREE.Vector3(0, 8.2, cfg.zStart + 0.45);
+      const ropeEnd = new THREE.Vector3(stakeX, 1.0, stakeZ);
+      const ropeDir = new THREE.Vector3().subVectors(ropeEnd, ropeStart);
+      const ropeMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.075, 0.075, ropeDir.length(), 8),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.3, roughness: 0.5 })
+      );
+      ropeMesh.position.copy(ropeStart).addScaledVector(ropeDir, 0.5);
+      ropeMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ropeDir.clone().normalize());
+      riverGroup.add(ropeMesh);
+
+      // Titik target cincin berdenyut tepat di tengah-bawah tali merah
+      const ropeTargetPos = ropeStart.clone().lerp(ropeEnd, 0.62);
+      const ropeRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.85, 0.08, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      );
+      ropeRing.position.copy(ropeTargetPos);
+      riverGroup.add(ropeRing);
+
+      worldGroup.add(riverGroup);
+
+      rivers.push({
+        index: idx,
+        zStart: cfg.zStart,
+        zEnd: cfg.zEnd,
+        pivot,
+        ropeMesh,
+        ropeRing,
+        targetWorldPos: ropeTargetPos,
+        bridgeState: 'up', // 'up', 'falling', 'ready'
+        fallProgress: 0,
+        announced: false
+      });
+    }
+
+    // Menyebar Peti Kayu, Tumpukan Peti, Papan Target Panahan & Apel Merah
+    function populateCratesTargetsApples() {
+      const crateMat = new THREE.MeshStandardMaterial({ map: Textures.crate, roughness: 0.82 });
+      const crateGeo = new THREE.BoxGeometry(1.18, 1.18, 1.18);
+
+      const appleGeo = new THREE.SphereGeometry(0.32, 14, 12);
+      const appleMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.2, metalness: 0.1 });
+      const stemGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.16, 6);
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a2b13, roughness: 0.9 });
+      const leafGeo = new THREE.ConeGeometry(0.09, 0.2, 5);
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.6 });
+
+      function spawnAppleMesh(x, y, z, vy = 0) {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(appleGeo, appleMat);
+        body.castShadow = true;
+        const stem = new THREE.Mesh(stemGeo, stemMat);
+        stem.position.y = 0.34;
+        const leaf = new THREE.Mesh(leafGeo, leafMat);
+        leaf.position.set(0.08, 0.38, 0);
+        leaf.rotation.z = -0.8;
+        g.add(body, stem, leaf);
+        g.position.set(x, y, z);
+        worldGroup.add(g);
+        apples.push({ mesh: g, collected: false, baseY: y, vy, phase: Math.random() * Math.PI * 2 });
+      }
+      worldGroup.userData.spawnAppleMesh = spawnAppleMesh;
+
+      function addCrate(x, y, z) {
+        const m = new THREE.Mesh(crateGeo, crateMat);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        worldGroup.add(m);
+        crates.push({ mesh: m, broken: false, x, y, z });
+      }
+
+      function addTargetBoard(x, z) {
+        const tg = new THREE.Group();
+        tg.position.set(x, 0, z);
+        const post = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.14, 2.3, 8),
+          new THREE.MeshStandardMaterial({ map: Textures.wood, roughness: 0.85 })
+        );
+        post.position.y = 1.15;
+        post.castShadow = true;
+        const board = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.85, 0.85, 0.16, 24),
+          new THREE.MeshStandardMaterial({ map: Textures.target, roughness: 0.55 })
+        );
+        board.rotation.x = Math.PI / 2;
+        board.position.y = 2.25;
+        board.castShadow = true;
+        tg.add(post, board);
+        worldGroup.add(tg);
+        targetBoards.push({ group: tg, hit: false, worldPos: new THREE.Vector3(x, 2.25, z) });
+      }
+
+      // Peti tunggal, apel & target di antara gerbang
+      const midZones = [-9, -31, -55, -79, -103, -127, -215, -239, -263, -287, -374];
+      midZones.forEach((z, idx) => {
+        const side = idx % 2 === 0 ? -1.8 : 1.8;
+        addCrate(side, 0.6, z);
+        spawnAppleMesh(-side, 0.65, z);
+        spawnAppleMesh(-side, 0.65, z - 2.3);
+
+        // Papan target merah-putih di tepi jalan
+        if (idx % 2 === 1) {
+          addTargetBoard(-side * 2.1, z - 1.5);
+        }
+      });
+
+      // TUMPUKAN BESAR PETI KAYU setelah Jembatan Sungai 1 & Sungai 2
+      const stackZs = [RIVER_Z_CONFIGS[0].zEnd - 7, RIVER_Z_CONFIGS[1].zEnd - 7];
+      stackZs.forEach((sz, sIdx) => {
+        // Baris bawah (3 peti)
+        addCrate(-1.3, 0.6, sz);
+        addCrate(0, 0.6, sz);
+        addCrate(1.3, 0.6, sz);
+        // Baris atas (2 peti)
+        addCrate(-0.65, 1.8, sz);
+        addCrate(0.65, 1.8, sz);
+        // Target panahan di dekat tumpukan peti
+        addTargetBoard(sIdx === 0 ? 3.5 : -3.5, sz + 2.5);
+      });
+
+      // Apel di atas jembatan sungai
+      RIVER_Z_CONFIGS.forEach(r => {
+        for (let z = r.zStart - 4; z >= r.zEnd + 4; z -= 4.4) {
+          spawnAppleMesh(0, 1.15, z);
+        }
+      });
+    }
+
+    function createFinishArch(zPos) {
+      const arch = new THREE.Group();
+      arch.position.set(0, 0, zPos);
+
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.35 });
+      const bannerMat = new THREE.MeshStandardMaterial({ map: createBoardTexture('مُمْتَازٌ! FINISH', false), roughness: 0.5 });
+
+      [-4.4, 4.4].forEach(px => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 5.6, 12), pillarMat);
+        p.position.set(px, 2.8, 0);
+        p.castShadow = true;
+        arch.add(p);
+      });
+
+      const topBoard = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.7, 0.36), bannerMat);
+      topBoard.position.set(0, 4.8, 0);
+      topBoard.castShadow = true;
+      arch.add(topBoard);
+
+      worldGroup.add(arch);
+    }
+
+    function refreshArabicTextures() {
+      gates.forEach(g => {
+        g.boards.forEach(b => {
+          const newTex = createBoardTexture(b.text, true);
+          b.mesh.material.map.dispose();
+          b.mesh.material.map = newTex;
+          b.mesh.material.needsUpdate = true;
+        });
+        g.pads.forEach(p => {
+          const newTex = createPadTexture(p.choice.arabic, g.cleared && p.isCorrect ? 'correct' : 'normal');
+          p.topMat.map.dispose();
+          p.topMat.map = newTex;
+          p.topMat.needsUpdate = true;
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. PARTIKEL 3D, AUTO-LOCK TARGET, KEMBANG API & POP-UP TEKS
+    // =========================================================================
+    function spawnParticles(pos, color, count = 14, speed = 5.5, size = 0.2) {
+      const geo = new THREE.BoxGeometry(size, size, size);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.6 });
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.copy(pos);
+        const angle = Math.random() * Math.PI * 2;
+        const sp = (0.35 + Math.random() * 0.85) * speed;
+        worldGroup.add(m);
+        particles.push({
+          mesh: m,
+          vx: Math.cos(angle) * sp,
+          vy: 2.2 + Math.random() * 5.2,
+          vz: Math.sin(angle) * sp,
+          life: 0.55 + Math.random() * 0.45,
+          gravity: 15
+        });
+      }
+    }
+
+    function spawnFireworkBurst(centerPos) {
+      const palette = [0xfacc15, 0xef4444, 0x38bdf8, 0x4ade80, 0xf472b6, 0xfb923c];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const geo = new THREE.SphereGeometry(0.16, 6, 6);
+      const mat = new THREE.MeshBasicMaterial({ color });
+      for (let i = 0; i < 28; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.copy(centerPos);
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const sp = 5 + Math.random() * 6;
+        worldGroup.add(m);
+        particles.push({
+          mesh: m,
+          vx: Math.sin(phi) * Math.cos(theta) * sp,
+          vy: Math.cos(phi) * sp + 2.5,
+          vz: Math.sin(phi) * Math.sin(theta) * sp,
+          life: 1.0 + Math.random() * 0.5,
+          gravity: 5.5
+        });
+      }
+      SoundFX.firework();
+    }
+
+    function showFloatingText(text, color = '#fde047', subtext = '') {
+      const el = document.createElement('div');
+      el.className = 'float-pop';
+      el.style.left = '50%';
+      el.style.top = '40%';
+      el.style.color = color;
+      el.style.textShadow = '0 4px 0 rgba(0,0,0,0.55), 0 8px 18px rgba(0,0,0,0.4)';
+      el.innerHTML = `<div class="text-3xl sm:text-5xl font-black tracking-wide">${text}</div>` +
+        (subtext ? `<div class="text-sm sm:text-lg text-white bg-slate-950/80 px-3.5 py-1 rounded-full mt-1 border border-amber-300/40 shadow-lg">${subtext}</div>` : '');
+      dom.floatingLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1280);
+    }
+
+    function showGreenBanner(text) {
+      dom.toastContainer.innerHTML = '';
+      const banner = document.createElement('div');
+      banner.className = 'toast-banner absolute left-1/2 top-1 bg-gradient-to-r from-emerald-600 to-green-500 text-white font-bold text-xs sm:text-sm px-5 py-1.5 rounded-full shadow-xl border-2 border-emerald-200 whitespace-nowrap';
+      banner.textContent = text;
+      dom.toastContainer.appendChild(banner);
+    }
+
+    function showDialog(speaker, text, duration = 4500) {
+      const profiles = {
+        ustadz: { name: 'Ustadz Hamzah', avatar: '👳‍♂️', bg: 'bg-emerald-100 border-emerald-500', textCol: 'text-emerald-700' },
+        zaid: { name: CHARS[sel.player].name, avatar: CHARS[sel.player].avatar, bg: 'bg-sky-100 border-sky-500', textCol: 'text-sky-700' },
+        zahra: { name: CHARS[sel.partner].name, avatar: CHARS[sel.partner].avatar, bg: 'bg-rose-100 border-rose-500', textCol: 'text-rose-700' }
+      };
+      const p = profiles[speaker] || profiles.ustadz;
+      dom.dialogAvatar.textContent = p.avatar;
+      dom.dialogAvatar.className = `w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-2xl border-2 shadow-inner ${p.bg}`;
+      dom.dialogSpeaker.textContent = p.name;
+      dom.dialogSpeaker.className = `text-[11px] font-bold leading-tight ${p.textCol}`;
+      dom.dialogText.textContent = text;
+      dom.dialogBubble.classList.remove('hidden');
+
+      clearTimeout(dialogHideTimer);
+      if (duration > 0) {
+        dialogHideTimer = setTimeout(() => dom.dialogBubble.classList.add('hidden'), duration);
+      }
+    }
+
+    // Mencari Target Auto-Lock Terdekat (Tali Bambu -> Papan Target -> Peti Kayu)
+    function findBestAutoLockTarget() {
+      const origin = new THREE.Vector3(player.x, player.y + 1.25, player.z);
+
+      // Prioritas 1: Tali merah jembatan bambu
+      for (let r of rivers) {
+        if (r.bridgeState === 'up') {
+          const dist = origin.distanceTo(r.targetWorldPos);
+          if (dist < 26 && r.targetWorldPos.z < player.z + 3) {
+            return { type: 'river', obj: r, pos: r.targetWorldPos.clone() };
+          }
+        }
+      }
+
+      // Prioritas 2: Papan target merah-putih
+      let best = null;
+      let bestDist = 22;
+      for (let t of targetBoards) {
+        if (!t.hit && t.worldPos.z < player.z + 1 && t.worldPos.z > player.z - 22) {
+          const dist = origin.distanceTo(t.worldPos);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = { type: 'board', obj: t, pos: t.worldPos.clone() };
+          }
+        }
+      }
+      if (best) return best;
+
+      // Prioritas 3: Peti kayu
+      bestDist = 18;
+      for (let c of crates) {
+        if (!c.broken && c.z < player.z && c.z > player.z - 18) {
+          const pos = new THREE.Vector3(c.x, c.y + 0.1, c.z);
+          const dist = origin.distanceTo(pos);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = { type: 'crate', obj: c, pos };
+          }
+        }
+      }
+      return best;
+    }
+
+    // =========================================================================
+    // 9. AKSI PEMAIN: LOMPAT, MELUNCUR & PANAH / PANAH API
+    // =========================================================================
+    function triggerJump() {
+      if (gameState.phase !== 'playing') return;
+      SoundFX.init();
+      if (player.onGround) {
+        player.vy = 11.0;
+        player.onGround = false;
+        // Squash-and-stretch saat melompat
+        player.scaleY = 1.24;
+        player.scaleXZ = 0.85;
+        SoundFX.jump();
+        spawnParticles(new THREE.Vector3(player.x, player.y + 0.1, player.z), 0xd8b48a, 6, 2.5, 0.14);
+      }
+    }
+
+    function triggerDash() {
+      if (gameState.phase !== 'playing') return;
+      SoundFX.init();
+      if (player.dashCooldown <= 0) {
+        player.dashTimer = 0.3;
+        player.dashCooldown = 0.55;
+        SoundFX.dash();
+        spawnParticles(new THREE.Vector3(player.x, player.y + 0.25, player.z), 0xd8b48a, 12, 4.2, 0.16);
+        showDialog('zaid', 'Hiyaaa!', 1000);
+      }
+    }
+
+    function triggerShoot() {
+      if (gameState.phase !== 'playing') return;
+      SoundFX.init();
+      player.shootAnimTimer = 0.36;
+
+      const isFire = gameState.fireCharge >= 100;
+      if (isFire) {
+        gameState.fireCharge = 0;
+        updateHUD();
+      }
+      SoundFX.arrowShoot(isFire);
+
+      const origin = new THREE.Vector3(player.x, player.y + 1.3, player.z - 0.45);
+      let dir = new THREE.Vector3(Math.sin(player.rotY), 0.03, Math.cos(player.rotY)).normalize();
+
+      const locked = findBestAutoLockTarget();
+      if (locked) {
+        dir = locked.pos.clone().sub(origin).normalize();
+        player.rotY = Math.atan2(dir.x, dir.z);
+      }
+
+      const arrowGroup = new THREE.Group();
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, 1.3, 6),
+        new THREE.MeshBasicMaterial({ color: isFire ? 0xf97316 : 0x7c4a21 })
+      );
+      shaft.rotation.x = Math.PI / 2;
+      const tip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.12, 0.3, 6),
+        new THREE.MeshBasicMaterial({ color: isFire ? 0xfef08a : 0xe2e8f0 })
+      );
+      tip.rotation.x = Math.PI / 2;
+      tip.position.z = 0.68;
+      arrowGroup.add(shaft, tip);
+
+      if (isFire) {
+        const flame = new THREE.Mesh(
+          new THREE.SphereGeometry(0.28, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xff5500, transparent: true, opacity: 0.82 })
+        );
+        flame.position.z = 0.55;
+        arrowGroup.add(flame);
+      }
+
+      arrowGroup.position.copy(origin);
+      arrowGroup.lookAt(origin.clone().add(dir));
+      worldGroup.add(arrowGroup);
+
+      arrows.push({
+        mesh: arrowGroup,
+        vel: dir.multiplyScalar(isFire ? 36 : 28),
+        isFire,
+        life: 1.6
+      });
+    }
+
+    // =========================================================================
+    // 10. UPDATE LOGIKA GAME LOOP (60 FPS)
+    // =========================================================================
+    function updateGame(dt) {
+      const t = clock.elapsedTime;
+      animateEnvironment(dt, t);
+
+      if (gameState.phase === 'menu') {
+        const a = t * 0.22;
+        camera.position.set(Math.sin(a) * 4.2, 5.4, 12.2);
+        camera.lookAt(0, 2.0, -16);
+        return;
+      }
+
+      if (gameState.phase === 'victory') {
+        // Kembang api 3D terus bermekaran di garis finish!
+        gameState.fireworkTimer -= dt;
+        if (gameState.fireworkTimer <= 0) {
+          gameState.fireworkTimer = 0.65;
+          spawnFireworkBurst(new THREE.Vector3(
+            player.x + (Math.random() - 0.5) * 14,
+            6.5 + Math.random() * 5,
+            FINISH_Z - 4 + (Math.random() - 0.5) * 8
+          ));
+        }
+        updateParticles(dt);
+        camera.position.lerp(new THREE.Vector3(player.x + Math.sin(t * 0.5) * 6, 5.2, FINISH_Z + 11), dt * 2);
+        camera.lookAt(player.x, 3.2, FINISH_Z - 2);
+        return;
+      }
+
+      if (gameState.phase !== 'playing') return;
+
+      if (gameState.wrongCooldown > 0) gameState.wrongCooldown -= dt;
+      if (player.dashCooldown > 0) player.dashCooldown -= dt;
+      if (player.shootAnimTimer > 0) player.shootAnimTimer -= dt;
+      if (gameState.cameraShake > 0) gameState.cameraShake = Math.max(0, gameState.cameraShake - dt * 2.4);
+
+      // 1. Input Gerak
+      let moveX = input.joyX;
+      let moveZ = input.joyY;
+      if (input.keys['KeyW'] || input.keys['ArrowUp']) moveZ -= 1;
+      if (input.keys['KeyS'] || input.keys['ArrowDown']) moveZ += 1;
+      if (input.keys['KeyA'] || input.keys['ArrowLeft']) moveX -= 1;
+      if (input.keys['KeyD'] || input.keys['ArrowRight']) moveX += 1;
+
+      const mag = Math.hypot(moveX, moveZ);
+      if (mag > 1) { moveX /= mag; moveZ /= mag; }
+
+      const isDashing = player.dashTimer > 0;
+      if (isDashing) {
+        player.dashTimer -= dt;
+        const dashSpeed = 17.0;
+        const dirX = mag > 0.1 ? moveX : Math.sin(player.rotY);
+        const dirZ = mag > 0.1 ? moveZ : Math.cos(player.rotY);
+        player.vx = dirX * dashSpeed;
+        player.vz = dirZ * dashSpeed;
+        if (Math.random() < 0.6) {
+          spawnParticles(new THREE.Vector3(player.x, player.y + 0.15, player.z), 0xc89d6c, 1, 2.2, 0.12);
+        }
+      } else {
+        const walkSpeed = 8.8;
+        player.vx = moveX * walkSpeed;
+        player.vz = moveZ * walkSpeed;
+      }
+
+      if (mag > 0.12) {
+        const targetRot = Math.atan2(moveX, moveZ);
+        let diff = targetRot - player.rotY;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.rotY += diff * Math.min(1, dt * 14);
+      }
+
+      // Gravitasi
+      player.vy -= 27 * dt;
+      let nextX = player.x + player.vx * dt;
+      let nextZ = player.z + player.vz * dt;
+      let nextY = player.y + player.vy * dt;
+
+      // Zona Sungai & Jembatan Bambu
+      let inRiverZone = false;
+      let activeRiverObj = null;
+      for (let r of rivers) {
+        if (nextZ < r.zStart && nextZ > r.zEnd) {
+          inRiverZone = true;
+          activeRiverObj = r;
+          break;
+        }
+      }
+
+      if (inRiverZone && activeRiverObj) {
+        if (activeRiverObj.bridgeState !== 'ready') {
+          nextZ = Math.max(nextZ, activeRiverObj.zStart + 0.6);
+        } else {
+          nextX = Math.max(-1.05, Math.min(1.05, nextX));
+        }
+      } else {
+        nextX = Math.max(-PATH_HALF_WIDTH + 0.55, Math.min(PATH_HALF_WIDTH - 0.55, nextX));
+      }
+      nextZ = Math.min(8, nextZ);
+
+      // Tahan di depan gerbang pagar kayu yang belum terbuka
+      for (let g of gates) {
+        if (!g.cleared && player.z >= g.zPos + 0.55 && nextZ < g.zPos + 0.95) {
+          nextZ = g.zPos + 0.95;
+        }
+      }
+
+      // Lantai & Squash-and-Stretch saat mendarat
+      const floorY = (inRiverZone && activeRiverObj && activeRiverObj.bridgeState === 'ready') ? 0.56 : 0;
+      player.wasOnGround = player.onGround;
+      if (nextY <= floorY) {
+        nextY = floorY;
+        player.vy = 0;
+        player.onGround = true;
+        if (!player.wasOnGround) {
+          player.scaleY = 0.8;
+          player.scaleXZ = 1.18;
+          spawnParticles(new THREE.Vector3(nextX, floorY + 0.1, nextZ), 0xd5b084, 5, 2.2, 0.12);
+        }
+      }
+
+      player.x = nextX;
+      player.y = nextY;
+      player.z = nextZ;
+
+      // Kembalikan skala squash-and-stretch perlahan ke normal
+      player.scaleY += (1 - player.scaleY) * Math.min(1, dt * 12);
+      player.scaleXZ += (1 - player.scaleXZ) * Math.min(1, dt * 12);
+
+      // Terapkan posisi & animasi Zaid
+      zaid.position.set(player.x, player.y, player.z);
+      zaid.rotation.y = player.rotY;
+      zaid.scale.set(player.scaleXZ, player.scaleY, player.scaleXZ);
+      animateZaid(dt, mag, isDashing);
+
+      // Update Zahra
+      animateZahra(dt);
+
+      // Update Kamera & Sky Dome mengikuti Zaid
+      updateCamera(dt);
+      if (scene.userData.skyDome) {
+        scene.userData.skyDome.position.set(player.x, 0, player.z);
+      }
+
+      // Update Auto-Lock Reticle 3D
+      const locked = findBestAutoLockTarget();
+      if (locked) {
+        reticleMesh.visible = true;
+        reticleMesh.position.copy(locked.pos);
+        reticleMesh.lookAt(camera.position);
+        const s = 1 + Math.sin(t * 9) * 0.12;
+        reticleMesh.scale.set(s, s, 1);
+      } else {
+        reticleMesh.visible = false;
+      }
+
+      // 2. Apel Merah (dengan magnet ringan saat dekat!)
+      for (let a of apples) {
+        if (a.collected) continue;
+        // Fisika apel jatuh dari peti
+        if (a.vy !== 0 || a.mesh.position.y > a.baseY) {
+          a.vy -= 18 * dt;
+          a.mesh.position.y += a.vy * dt;
+          if (a.mesh.position.y <= a.baseY) {
+            a.mesh.position.y = a.baseY;
+            a.vy = 0;
+          }
+        }
+        const dx = player.x - a.mesh.position.x;
+        const dz = player.z - a.mesh.position.z;
+        const dy = (player.y + 0.75) - a.mesh.position.y;
+        const distSq = dx * dx + dz * dz + dy * dy;
+
+        // Magnet ringan saat jarak < 3.4 unit
+        if (distSq < 11.5 && distSq > 0.01) {
+          const pull = Math.min(1, dt * 9.5);
+          a.mesh.position.x += dx * pull;
+          a.mesh.position.z += dz * pull;
+          a.mesh.position.y += dy * pull;
+        }
+        if (distSq < 1.35) {
+          a.collected = true;
+          a.mesh.visible = false;
+          addScore(1, 14);
+          SoundFX.apple();
+          spawnParticles(a.mesh.position, 0xef4444, 7, 3.5, 0.14);
+        }
+      }
+
+      // 3. Tabrakan Peti Kayu
+      for (let c of crates) {
+        if (c.broken) continue;
+        const dx = player.x - c.x;
+        const dz = player.z - c.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 1.18 && Math.abs(player.y - (c.y - 0.6)) < 1.3) {
+          if (isDashing || !player.onGround) {
+            breakCrate(c, false);
+          } else if (dist > 0.01) {
+            const push = (1.18 - dist) + 0.04;
+            player.x += (dx / dist) * push;
+            player.z += (dz / dist) * push;
+          }
+        }
+      }
+
+      // 4. Cek Gerbang Mufrodat & Animasi Pagar Terbelah
+      checkGates(dt);
+
+      // 5. Cek Sungai & Jembatan Bambu Rebah
+      checkRivers(dt);
+
+      // 6. Update Panah & Partikel
+      updateArrows(dt);
+      updateParticles(dt);
+
+      // 7. Garis Finish
+      if (player.z <= FINISH_Z + 2.2 && gameState.gatesCleared >= MUFRODAT_DATA.length) {
+        finishGame(true);
+      }
+    }
+
+    function animateEnvironment(dt, t) {
+      // Apel berputar & melayang
+      for (let a of apples) {
+        if (a.collected) continue;
+        a.mesh.rotation.y += dt * 2.4;
+        if (a.vy === 0) {
+          a.mesh.position.y = a.baseY + Math.sin(t * 3.2 + a.phase) * 0.12;
+        }
+      }
+      // Awan melayang
+      for (let c of clouds) {
+        c.position.x += c.userData.speed * dt;
+        if (c.position.x > 48) c.position.x = -48;
+      }
+      // Daun bambu bergoyang lembut tertiup angin
+      for (let f of swayingFoliage) {
+        f.rotation.z = Math.sin(t * 1.8 + f.userData.phase) * 0.09;
+      }
+      // Animasi riak air sungai
+      for (let w of waterMeshes) {
+        w.tex.offset.x += dt * 0.14;
+        w.tex.offset.y = Math.sin(t * 1.4) * 0.05;
+      }
+      // Denyut cincin target tali merah sungai
+      for (let r of rivers) {
+        if (r.bridgeState === 'up') {
+          const s = 1 + Math.sin(t * 7) * 0.15;
+          r.ropeRing.scale.set(s, s, 1);
+          r.ropeRing.lookAt(camera.position);
+        }
+      }
+      // Partikel daun berguguran & cahaya matahari mengikuti sekitar pemain
+      if (ambientParticles) {
+        const pos = ambientParticles.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          let x = pos.getX(i) + Math.sin(t + i) * dt * 0.5;
+          let y = pos.getY(i) - dt * (0.45 + (i % 3) * 0.2);
+          let z = pos.getZ(i);
+          if (y < 0.2) {
+            y = 8 + Math.random() * 4;
+            x = player.x + (Math.random() - 0.5) * 24;
+            z = player.z + (Math.random() - 0.5) * 28;
+          }
+          pos.setXYZ(i, x, y, z);
+        }
+        pos.needsUpdate = true;
+      }
+    }
+
+    function animateZaid(dt, moveMag, isDashing) {
+      const { bodyPivot, leftLeg, rightLeg, leftArm, rightArm, bowGroup } = zaid.userData;
+      if (moveMag > 0.1 || isDashing) {
+        player.walkCycle += dt * (isDashing ? 20 : 13);
+        const swing = Math.sin(player.walkCycle) * 0.75;
+        leftLeg.rotation.x = swing;
+        rightLeg.rotation.x = -swing;
+        leftArm.rotation.x = -swing * 0.72;
+        rightArm.rotation.x = swing * 0.72;
+        bodyPivot.rotation.x = isDashing ? 0.42 : 0.12;
+
+        if (player.onGround && !isDashing) {
+          player.stepSoundTimer -= dt;
+          if (player.stepSoundTimer <= 0) {
+            player.stepSoundTimer = 0.32;
+            SoundFX.footstep();
+            spawnParticles(new THREE.Vector3(player.x, player.y + 0.08, player.z), 0xc59a6a, 2, 1.5, 0.09);
+          }
+        }
+      } else {
+        leftLeg.rotation.x *= 0.8;
+        rightLeg.rotation.x *= 0.8;
+        leftArm.rotation.x *= 0.8;
+        rightArm.rotation.x *= 0.8;
+        bodyPivot.rotation.x *= 0.8;
+      }
+
+      if (player.shootAnimTimer > 0) {
+        bowGroup.visible = true;
+        leftArm.rotation.x = -1.42;
+        rightArm.rotation.x = -1.15;
+      } else {
+        bowGroup.visible = false;
+      }
+    }
+
+    function animateZahra(dt) {
+      const desiredX = Math.max(-PATH_HALF_WIDTH + 0.8, Math.min(PATH_HALF_WIDTH - 0.8, player.x - 1.25));
+      const desiredZ = player.z + 2.25;
+      const onBridge = rivers.some(r => zahra.position.z < r.zStart && zahra.position.z > r.zEnd);
+      const targetX = onBridge ? 0 : desiredX;
+
+      const dx = targetX - zahra.position.x;
+      const dz = desiredZ - zahra.position.z;
+      const dist = Math.hypot(dx, dz);
+
+      let jumpBounce = 0;
+      if (zahra.userData.cheerTimer > 0) {
+        zahra.userData.cheerTimer -= dt;
+        jumpBounce = Math.abs(Math.sin(zahra.userData.cheerTimer * 12)) * 0.85;
+      }
+
+      const baseFloor = onBridge ? 0.56 : 0;
+      if (dist > 0.25) {
+        const speed = Math.min(9.5, dist * 3.8);
+        zahra.position.x += (dx / dist) * speed * dt;
+        zahra.position.z += (dz / dist) * speed * dt;
+        zahra.rotation.y = Math.atan2(dx, dz);
+        zahra.userData.walkCycle += dt * 11;
+        zahra.position.y = baseFloor + Math.abs(Math.sin(zahra.userData.walkCycle)) * 0.14 + jumpBounce;
+      } else {
+        zahra.position.y = baseFloor + jumpBounce;
+      }
+      const u = zahra.userData, mv = dist > 0.25 ? Math.sin(u.walkCycle) * 0.7 : 0;
+      u.leftLeg.rotation.x = mv; u.rightLeg.rotation.x = -mv;
+      if (u.cheerTimer > 0) { u.leftArm.rotation.x = -2.7; u.rightArm.rotation.x = -2.7; }
+      else { u.leftArm.rotation.x = -mv * 0.7; u.rightArm.rotation.x = mv * 0.7; }
+    }
+
+    function updateCamera(dt) {
+      const isPortrait = window.innerWidth < window.innerHeight;
+      const distBack = (isPortrait ? 10.2 : 8.8) * (window.innerWidth / window.innerHeight < 0.62 ? 1.18 : 1);
+      const heightUp = isPortrait ? 5.8 : 4.9;
+
+      if (!input.isDraggingCam) {
+        input.camYawOffset *= (1 - Math.min(1, dt * 3));
+        input.camPitchOffset *= (1 - Math.min(1, dt * 3));
+      }
+
+      let camX = player.x + Math.sin(input.camYawOffset) * distBack;
+      let camZ = player.z + Math.cos(input.camYawOffset) * distBack;
+      let camY = player.y + heightUp + input.camPitchOffset;
+
+      // Camera shake sinematik saat peti meledak atau bambu rebah
+      if (gameState.cameraShake > 0) {
+        const s = gameState.cameraShake * 0.35;
+        camX += (Math.random() - 0.5) * s;
+        camY += (Math.random() - 0.5) * s;
+      }
+
+      camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 7.5));
+      camera.lookAt(player.x * 0.65, player.y + 1.55, player.z - 5.6);
+
+      const sunLight = scene.userData.sunLight;
+      if (sunLight) {
+        sunLight.position.set(player.x + 24, 46, player.z + 20);
+        sunLight.target.position.set(player.x, 0, player.z - 8);
+        sunLight.target.updateMatrixWorld();
+      }
+    }
+
+    function breakCrate(crate, isFireExplosion = false) {
+      if (crate.broken) return;
+      crate.broken = true;
+      crate.mesh.visible = false;
+      gameState.cameraShake = Math.max(gameState.cameraShake, isFireExplosion ? 0.9 : 0.45);
+      if (!isFireExplosion) SoundFX.crateBreak();
+
+      addScore(2, 20);
+      const pos = new THREE.Vector3(crate.x, crate.y, crate.z);
+      // Serpihan kayu 3D berterbangan + debu
+      spawnParticles(pos, 0x9a5c28, 14, 6.8, 0.24);
+      spawnParticles(pos, 0xe5d3b3, 8, 4.2, 0.16);
+      if (isFireExplosion) spawnParticles(pos, 0xf97316, 12, 7.5, 0.22);
+
+      // Jatuhkan apel merah mengilap
+      if (worldGroup.userData.spawnAppleMesh) {
+        worldGroup.userData.spawnAppleMesh(crate.x + (Math.random() - 0.5) * 0.6, 0.68, crate.z, 5.2);
+      }
+
+      showFloatingText('BRAK! +2', '#fde047');
+    }
+
+    function checkGates(dt) {
+      let foundActive = -1;
+      for (let g of gates) {
+        // Animasi pagar terbelah/terbuka mulus saat sudah dijawab benar
+        if (g.cleared && g.openProgress < 1) {
+          g.openProgress = Math.min(1, g.openProgress + dt * 2.2);
+          const eased = 1 - Math.pow(1 - g.openProgress, 3);
+          g.leftWing.rotation.y = eased * 1.45;
+          g.rightWing.rotation.y = -eased * 1.45;
+        }
+
+        // Getaran batu jika baru salah injak
+        for (let pad of g.pads) {
+          if (pad.shakeTimer > 0) {
+            pad.shakeTimer -= dt;
+            pad.mesh.position.x = pad.worldX + Math.sin(pad.shakeTimer * 45) * 0.1;
+            if (pad.shakeTimer <= 0) pad.mesh.position.x = pad.worldX;
+          }
+        }
+
+        if (g.cleared) continue;
+
+        if (player.z < g.zPos + 15.5 && player.z > g.zPos - 2) {
+          foundActive = g.index;
+          if (!g.announced) {
+            g.announced = true;
+            activateGateMission(g);
+          }
+
+          for (let pad of g.pads) {
+            const dist = Math.hypot(player.x - pad.worldX, player.z - pad.worldZ);
+            if (dist < 1.15 && player.y < 0.85) {
+              handlePadStep(g, pad);
+              break;
+            }
+          }
+          break;
+        }
+      }
+
+      if (foundActive === -1 && gameState.activeGateIndex !== -1) {
+        dom.missionCard.classList.add('hidden');
+        gameState.activeGateIndex = -1;
+      }
+    }
+
+    function activateGateMission(gate) {
+      gameState.activeGateIndex = gate.index;
+      const item = gate.item;
+      dom.missionCard.classList.remove('hidden');
+      dom.missionProgressBadge.textContent = `Gerbang ${gate.index + 1}/${MUFRODAT_DATA.length}`;
+      dom.missionPrompt.textContent = item.meaning;
+
+      showDialog('ustadz', `Injak mufrodat "${item.meaning}"!`, 5200);
+      speakText(item.arabic, 'ar-SA');
+    }
+
+    function handlePadStep(gate, pad) {
+      if (pad.isCorrect) {
+        gate.cleared = true;
+        gameState.gatesCleared++;
+        gameState.totalAttempts++;
+        gameState.correctAttempts++;
+        gameState.learnedIds.add(gate.item.id);
+        addScore(2, 30);
+
+        // Lingkaran batu menyala emas
+        const tex = createPadTexture(pad.choice.arabic, 'correct');
+        pad.topMat.map.dispose();
+        pad.topMat.map = tex;
+        pad.topMat.needsUpdate = true;
+
+        // Sembunyikan papan gantung & ledakkan partikel bintang/kelopak emas
+        gate.boards.forEach(b => (b.mesh.visible = false));
+        spawnParticles(new THREE.Vector3(pad.worldX, 0.8, pad.worldZ), 0xfacc15, 24, 7.2, 0.22);
+        spawnParticles(new THREE.Vector3(0, 1.4, gate.zPos), 0xfde047, 16, 6.0, 0.18);
+
+        // Zahra melompat gembira!
+        zahra.userData.cheerTimer = 1.1;
+
+        SoundFX.correct();
+        speakText(gate.item.arabic, 'ar-SA');
+
+        showFloatingText(
+          `✨ ${gate.item.arabic} ✨`,
+          '#fde047',
+          `${gate.item.latin} — ${gate.item.meaning} (+2 🍎)`
+        );
+        showGreenBanner('Tersimpan! ✔');
+        showDialog(
+          gate.index % 2 === 0 ? 'ustadz' : 'zahra',
+          gate.index % 2 === 0
+            ? `Mumtaz! "${gate.item.arabic}" (${gate.item.latin}) artinya ${gate.item.meaning}!`
+            : `Hebat Kak ${CHARS[sel.player].name}! ${gate.item.latin} artinya ${gate.item.meaning}!`,
+          3800
+        );
+
+        dom.missionCard.classList.add('hidden');
+        gameState.activeGateIndex = -1;
+        updateHUD();
+      } else if (gameState.wrongCooldown <= 0) {
+        gameState.wrongCooldown = 1.5;
+        gameState.totalAttempts++;
+        gameState.hearts = Math.max(0, gameState.hearts - 1);
+        pad.shakeTimer = 0.45;
+        SoundFX.wrong();
+
+        const texWrong = createPadTexture(pad.choice.arabic, 'wrong');
+        pad.topMat.map.dispose();
+        pad.topMat.map = texWrong;
+        pad.topMat.needsUpdate = true;
+
+        player.z += 1.45;
+        dom.heartsContainer.classList.remove('heart-shake');
+        void dom.heartsContainer.offsetWidth;
+        dom.heartsContainer.classList.add('heart-shake');
+        updateHUD();
+
+        showFloatingText('Coba Lagi!', '#fca5a5');
+        showDialog('ustadz', `Petunjuk: "${gate.item.meaning}" dibaca "${gate.item.latin}"!`, 4200);
+
+        if (gameState.hearts <= 0) {
+          setTimeout(() => finishGame(false), 650);
+        }
+      }
+    }
+
+    function checkRivers(dt) {
+      for (let r of rivers) {
+        if (r.bridgeState === 'up' && !r.announced && player.z < r.zStart + 16 && player.z > r.zStart - 2) {
+          r.announced = true;
+          showDialog('ustadz', 'Panah tali bambu itu supaya bambunya rebah jadi jembatan!', 6500);
+          speakText('Panah tali bambu itu supaya bambunya rebah jadi jembatan!', 'id-ID');
+        }
+
+        if (r.bridgeState === 'falling') {
+          r.fallProgress += dt * 1.1;
+          const eased = 1 - Math.pow(1 - Math.min(1, r.fallProgress), 3);
+          r.pivot.rotation.x = -eased * (Math.PI / 2);
+
+          if (r.fallProgress >= 1) {
+            r.bridgeState = 'ready';
+            gameState.cameraShake = 0.85;
+            SoundFX.waterSplash();
+            // Cipratan air 3D sepanjang jembatan
+            for (let wz = r.zStart - 3; wz >= r.zEnd + 2; wz -= 4) {
+              spawnParticles(new THREE.Vector3(0, 0.25, wz), 0xe0f2fe, 10, 6.2, 0.2);
+            }
+            showGreenBanner('Jembatan bambu siap! 🎋');
+            setTimeout(() => showGreenBanner('Tersimpan! ✔'), 1600);
+            showDialog('zaid', `Jembatan bambu siap! Ayo kita seberang ke tumpukan peti, ${CHARS[sel.partner].name}!`, 3600);
+          }
+        }
+      }
+    }
+
+    function updateArrows(dt) {
+      for (let i = arrows.length - 1; i >= 0; i--) {
+        const ar = arrows[i];
+        ar.life -= dt;
+        ar.mesh.position.addScaledVector(ar.vel, dt);
+
+        if (ar.isFire) {
+          spawnParticles(ar.mesh.position, 0xf97316, 2, 2.0, 0.14);
+        }
+
+        let hit = false;
+
+        // 1. Cek kena tali merah sungai
+        for (let r of rivers) {
+          if (r.bridgeState === 'up' && ar.mesh.position.distanceTo(r.targetWorldPos) < 1.95) {
+            hit = true;
+            r.bridgeState = 'falling';
+            r.ropeMesh.visible = false;
+            r.ropeRing.visible = false;
+            SoundFX.ropeSnap();
+            addScore(3, 28);
+            spawnParticles(r.targetWorldPos, 0xfacc15, 22, 7.5, 0.2);
+            showFloatingText('TALI PUTUS! 🏹', '#60a5fa', 'Bambu mulai rebah...');
+            break;
+          }
+        }
+
+        // 2. Cek kena papan target merah-putih
+        if (!hit) {
+          for (let tb of targetBoards) {
+            if (!tb.hit && ar.mesh.position.distanceTo(tb.worldPos) < 1.35) {
+              hit = true;
+              tb.hit = true;
+              tb.group.visible = false;
+              SoundFX.ropeSnap();
+              addScore(3, 40);
+              spawnParticles(tb.worldPos, 0xef4444, 16, 6.5, 0.2);
+              showFloatingText('BULLSEYE! +3 🎯', '#fde047');
+              break;
+            }
+          }
+        }
+
+        // 3. Cek kena peti kayu (Panah Api meledakkan SEMUA peti dalam radius 4.2 unit!)
+        if (!hit) {
+          for (let c of crates) {
+            if (!c.broken && ar.mesh.position.distanceTo(new THREE.Vector3(c.x, c.y, c.z)) < 1.25) {
+              hit = true;
+              if (ar.isFire) {
+                SoundFX.fireExplosion();
+                const hitCenter = new THREE.Vector3(c.x, c.y, c.z);
+                spawnParticles(hitCenter, 0xff5500, 28, 9.0, 0.28);
+                for (let other of crates) {
+                  if (!other.broken && hitCenter.distanceTo(new THREE.Vector3(other.x, other.y, other.z)) < 4.5) {
+                    breakCrate(other, true);
+                  }
+                }
+                showFloatingText('🔥 BRAK! LEDAKAN API!', '#fb923c');
+              } else {
+                breakCrate(c, false);
+              }
+              break;
+            }
+          }
+        }
+
+        if (hit || ar.life <= 0) {
+          worldGroup.remove(ar.mesh);
+          arrows.splice(i, 1);
+        }
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.vy -= (p.gravity || 15) * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        p.mesh.rotation.x += dt * 7;
+        p.mesh.rotation.y += dt * 5;
+        p.mesh.scale.setScalar(Math.max(0.01, p.life));
+
+        if (p.life <= 0) {
+          worldGroup.remove(p.mesh);
+          particles.splice(i, 1);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 11. MANAJEMEN SKOR, HUD, KAMUS & LAYAR AKHIR
+    // =========================================================================
+    function addScore(points, fireGain = 0) {
+      gameState.score += points;
+      gameState.fireCharge = Math.min(100, gameState.fireCharge + fireGain);
+      updateHUD();
+    }
+
+    function updateHUD() {
+      dom.hudScore.textContent = gameState.score;
+      dom.fireBar.style.width = `${gameState.fireCharge}%`;
+      dom.firePct.textContent = `${Math.round(gameState.fireCharge)}%`;
+
+      if (gameState.fireCharge >= 100) {
+        dom.btnShoot.classList.add('fire-ready');
+        dom.btnShootIcon.textContent = '🔥';
+        dom.btnShootLabel.textContent = 'Panah Api';
+      } else {
+        dom.btnShoot.classList.remove('fire-ready');
+        dom.btnShootIcon.textContent = '🏹';
+        dom.btnShootLabel.textContent = 'Panah';
+      }
+
+      dom.heartsContainer.innerHTML = '';
+      for (let i = 0; i < gameState.maxHearts; i++) {
+        const span = document.createElement('span');
+        span.className = 'text-base sm:text-lg leading-none';
+        span.textContent = i < gameState.hearts ? '❤️' : '🖤';
+        dom.heartsContainer.appendChild(span);
+      }
+    }
+
+    function resetAndStartGame() {
+      SoundFX.init();
+      SoundFX.startBGM();
+
+      gameState.phase = 'playing';
+      gameState.score = 0;
+      gameState.hearts = 3;
+      gameState.fireCharge = 0;
+      gameState.gatesCleared = 0;
+      gameState.totalAttempts = 0;
+      gameState.correctAttempts = 0;
+      gameState.activeGateIndex = -1;
+      gameState.wrongCooldown = 0;
+      gameState.cameraShake = 0;
+      gameState.learnedIds = new Set();
+
+      player.x = 0; player.y = 0; player.z = 4;
+      player.vx = 0; player.vy = 0; player.vz = 0;
+      player.rotY = Math.PI;
+      player.onGround = true;
+      player.dashTimer = 0;
+      player.dashCooldown = 0;
+      player.scaleY = 1; player.scaleXZ = 1;
+
+      buildWorld();
+      updateHUD();
+
+      dom.startScreen.classList.add('hidden');
+      dom.pauseModal.classList.add('hidden');
+      dom.endScreen.classList.add('hidden');
+      dom.missionCard.classList.add('hidden');
+      dom.hudLayer.classList.remove('hidden');
+
+      showDialog('ustadz', `Assalamu'alaikum ${CHARS[sel.player].name} & ${CHARS[sel.partner].name}! Ayo taklukkan 12 gerbang Ta'aruf!`, 4500);
+    }
+
+    function finishGame(isVictory) {
+      gameState.phase = isVictory ? 'victory' : 'gameover';
+      dom.hudLayer.classList.add('hidden');
+      dom.endScreen.classList.remove('hidden');
+
+      const acc = gameState.totalAttempts > 0
+        ? Math.round((gameState.correctAttempts / gameState.totalAttempts) * 100)
+        : 0;
+
+      let stars = 1;
+      if (isVictory && acc >= 85 && gameState.hearts >= 2) stars = 3;
+      else if (isVictory && acc >= 60) stars = 2;
+      else if (!isVictory) stars = gameState.gatesCleared >= 6 ? 1 : 0;
+
+      document.getElementById('end-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('end-title').textContent = isVictory ? 'Festival Kemenangan! 🎉' : 'Nyawa Habis!';
+      document.getElementById('end-subtitle').textContent = isVictory
+        ? 'Mumtaz! Kamu telah menguasai 12 mufrodat Ta\'aruf Kelas 7!'
+        : 'Tetap semangat! Ulangi lagi dan hafalkan mufrodat di bawah ini!';
+      document.getElementById('end-header').className = isVictory
+        ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-5 text-center'
+        : 'bg-gradient-to-r from-rose-500 to-orange-500 text-white p-5 text-center';
+
+      document.getElementById('end-score').textContent = gameState.score;
+      document.getElementById('end-accuracy').textContent = `${acc}%`;
+      document.getElementById('end-gates').textContent = `${gameState.gatesCleared}/${MUFRODAT_DATA.length}`;
+
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'GAME_SCORE', game: 'petualangan_mufrodat', score: gameState.score, accuracy: acc }, '*');
+        }
+      } catch (e) {}
+
+      if (isVictory) {
+        SoundFX.victory();
+        spawnFireworkBurst(new THREE.Vector3(player.x, 7.5, FINISH_Z - 4));
+      } else {
+        SoundFX.wrong();
+      }
+
+      const summaryEl = document.getElementById('end-summary-list');
+      summaryEl.innerHTML = '';
+      MUFRODAT_DATA.forEach(m => {
+        const learned = gameState.learnedIds.has(m.id);
+        const card = document.createElement('div');
+        card.className = `flex items-center justify-between p-2.5 rounded-2xl border ${learned ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}`;
+        card.innerHTML = `
+          <div>
+            <div class="font-bold text-slate-800 text-sm">${m.meaning}</div>
+            <div class="text-[11px] text-slate-500">${m.latin} ${learned ? '✅' : ''}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-arabic text-xl font-bold text-emerald-800">${m.arabic}</span>
+            <button class="w-8 h-8 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-700 flex items-center justify-center text-sm">🔊</button>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', () => speakText(m.arabic, 'ar-SA'));
+        summaryEl.appendChild(card);
+      });
+    }
+
+    function populateDictionaryModal() {
+      dom.dictList.innerHTML = '';
+      MUFRODAT_DATA.forEach((m, idx) => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between bg-emerald-50/75 hover:bg-emerald-50 border border-emerald-200 rounded-2xl p-3 transition';
+        card.innerHTML = `
+          <div class="pr-2">
+            <div class="text-[11px] font-bold text-emerald-600">#${idx + 1} • ${m.latin}</div>
+            <div class="text-sm sm:text-base font-bold text-slate-800">${m.meaning}</div>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="font-arabic text-2xl font-bold text-emerald-900">${m.arabic}</span>
+            <button class="w-9 h-9 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow flex items-center justify-center active:scale-95 transition" title="Dengarkan">
+              🔊
+            </button>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          SoundFX.init();
+          speakText(m.arabic, 'ar-SA');
+        });
+        dom.dictList.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 12. KONTROL INPUT (KEYBOARD, KLIK KANAN, JOYSTICK & KAMERA)
+    // =========================================================================
+    function setupControls() {
+      window.addEventListener('keydown', e => {
+        input.keys[e.code] = true;
+        if (gameState.phase === 'playing') {
+          if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
+          if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') { triggerDash(); }
+          if (e.code === 'KeyF') { triggerShoot(); }
+          if (e.code === 'Escape') { pauseGame(); }
+        } else if (gameState.phase === 'paused' && e.code === 'Escape') {
+          resumeGame();
+        }
+      });
+
+      window.addEventListener('keyup', e => { input.keys[e.code] = false; });
+
+      // Klik kanan di desktop untuk memanah
+      window.addEventListener('contextmenu', e => {
+        if (gameState.phase === 'playing') {
+          e.preventDefault();
+          triggerShoot();
+        }
+      });
+
+      window.addEventListener('pointerdown', () => { SoundFX.init(); SoundFX.startBGM(); }, { once: true });
+      document.addEventListener('visibilitychange', () => {
+        if (!SoundFX.ctx) return;
+        if (document.hidden) SoundFX.ctx.suspend().catch(() => {}); else SoundFX.ctx.resume().catch(() => {});
+      });
+
+      window.addEventListener('message', e => {
+        if (e.data === 'pauseMusic' || e.data === 'pauseAudio') {
+          SoundFX.muted = true;
+          if (SoundFX.ctx && typeof SoundFX.ctx.suspend === 'function') SoundFX.ctx.suspend().catch(() => {});
+        } else if (e.data === 'resumeMusic' || e.data === 'resumeAudio') {
+          SoundFX.muted = false;
+          if (SoundFX.ctx && typeof SoundFX.ctx.resume === 'function') SoundFX.ctx.resume().catch(() => {});
+        }
+      });
+
+      // Virtual Joystick
+      const joyZone = document.getElementById('joystick-zone');
+      const joyKnob = document.getElementById('joystick-knob');
+      let joyPointerId = null;
+
+      function updateJoystick(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        input.joyX = dx / maxR;
+        input.joyY = dy / maxR;
+      }
+
+      function resetJoystick() {
+        joyPointerId = null;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+        input.joyX = 0; input.joyY = 0;
+      }
+
+      joyZone.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        SoundFX.init();
+        joyPointerId = e.pointerId;
+        joyZone.setPointerCapture(e.pointerId);
+        updateJoystick(e.clientX, e.clientY);
+      });
+      joyZone.addEventListener('pointermove', e => {
+        if (e.pointerId === joyPointerId) { e.stopPropagation(); updateJoystick(e.clientX, e.clientY); }
+      });
+      joyZone.addEventListener('pointerup', e => { if (e.pointerId === joyPointerId) resetJoystick(); });
+      joyZone.addEventListener('pointercancel', resetJoystick);
+
+      // 3 Tombol Aksi Bulat
+      const bindAction = (id, fn) => {
+        const btn = document.getElementById(id);
+        btn.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          btn.classList.add('pressed');
+          fn();
+        });
+        const release = () => btn.classList.remove('pressed');
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+      };
+      bindAction('btn-dash', triggerDash);
+      bindAction('btn-shoot', triggerShoot);
+      bindAction('btn-jump', triggerJump);
+
+      // Tombol Menu & Modal
+      document.getElementById('btn-start-game').addEventListener('click', resetAndStartGame);
+      document.getElementById('btn-play-again').addEventListener('click', resetAndStartGame);
+      document.getElementById('btn-restart-pause').addEventListener('click', resetAndStartGame);
+      document.getElementById('btn-pause').addEventListener('click', pauseGame);
+      document.getElementById('btn-resume').addEventListener('click', resumeGame);
+      document.getElementById('btn-exit').addEventListener('click', goToMenu);
+      document.getElementById('btn-menu-pause').addEventListener('click', goToMenu);
+      document.getElementById('btn-end-menu').addEventListener('click', goToMenu);
+
+      document.getElementById('btn-mute').addEventListener('click', e => {
+        SoundFX.muted = !SoundFX.muted;
+        e.currentTarget.textContent = SoundFX.muted ? '🔇' : '🔊';
+        if (SoundFX.muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+
+      document.getElementById('btn-speak-mission').addEventListener('click', () => {
+        SoundFX.init();
+        if (gameState.activeGateIndex >= 0) {
+          speakText(MUFRODAT_DATA[gameState.activeGateIndex].arabic, 'ar-SA');
+        }
+      });
+
+      const openDict = () => dom.dictModal.classList.remove('hidden');
+      const closeDict = () => dom.dictModal.classList.add('hidden');
+      document.getElementById('btn-open-dict-start').addEventListener('click', openDict);
+      document.getElementById('btn-open-dict-pause').addEventListener('click', openDict);
+      document.getElementById('btn-hud-dict').addEventListener('click', openDict);
+      document.getElementById('btn-close-dict').addEventListener('click', closeDict);
+      document.getElementById('btn-close-dict-bottom').addEventListener('click', closeDict);
+    }
+
+    function setupCameraPointerControls() {
+      const canvas = renderer.domElement;
+      canvas.addEventListener('mousedown', e => {
+        if (gameState.phase !== 'playing' || e.button !== 0) return;
+        input.isDraggingCam = true;
+        input.lastPointerX = e.clientX;
+        input.lastPointerY = e.clientY;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!input.isDraggingCam) return;
+        const dx = e.clientX - input.lastPointerX;
+        const dy = e.clientY - input.lastPointerY;
+        input.lastPointerX = e.clientX;
+        input.lastPointerY = e.clientY;
+        input.camYawOffset = Math.max(-0.85, Math.min(0.85, input.camYawOffset - dx * 0.005));
+        input.camPitchOffset = Math.max(-1.2, Math.min(2.2, input.camPitchOffset + dy * 0.008));
+      });
+      window.addEventListener('mouseup', () => { input.isDraggingCam = false; });
+    }
+
+    function pauseGame() {
+      if (gameState.phase !== 'playing') return;
+      gameState.phase = 'paused';
+      dom.pauseModal.classList.remove('hidden');
+    }
+
+    function resumeGame() {
+      if (gameState.phase !== 'paused') return;
+      gameState.phase = 'playing';
+      dom.pauseModal.classList.add('hidden');
+      clock.getDelta();
+    }
+
+    function goToMenu() {
+      gameState.phase = 'menu';
+      dom.hudLayer.classList.add('hidden');
+      dom.pauseModal.classList.add('hidden');
+      dom.endScreen.classList.add('hidden');
+      dom.startScreen.classList.remove('hidden');
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // =========================================================================
+    // 13. ANIMATION LOOP UTAMA
+    // =========================================================================
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      updateGame(dt);
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initThree();
+      initCharSelect();
+      populateDictionaryModal();
+      setupControls();
+      updateHUD();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => refreshArabicTextures());
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+      animate();
+    };
+  </script>
+</body>
+</html>

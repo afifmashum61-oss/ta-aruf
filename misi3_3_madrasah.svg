@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" rx="18" fill="url(#g3)"/>
+  <circle cx="340" cy="40" r="65" fill="#fff" opacity="0.08"/>
+  <circle cx="60" cy="220" r="55" fill="#fff" opacity="0.08"/>
+  <rect x="38" y="34" width="324" height="136" rx="18" fill="rgba(255,255,255,0.14)" stroke="#FDE047" stroke-width="2.5"/>
+  <circle cx="112" cy="102" r="42" fill="#D1FAE5" stroke="#C9A24B" stroke-width="3"/>
+  <text x="112" y="118" text-anchor="middle" font-size="48">🏫</text>
+  <rect x="172" y="54" width="170" height="96" rx="14" fill="#FFFDF5" stroke="#C9A24B" stroke-width="2"/>
+  <text x="257" y="88" text-anchor="middle" font-family="Traditional Arabic,Amiri,Tahoma,sans-serif" font-weight="700" font-size="21" fill="#064E3B" dir="rtl">مِنْ أَيْنَ أَنْتَ؟</text>
+  <text x="257" y="118" text-anchor="middle" font-family="Traditional Arabic,Amiri,Tahoma,sans-serif" font-weight="700" font-size="19" fill="#B45309" dir="rtl">أَنَا طَالِبٌ جَدِيْدٌ</text>
+  <text x="257" y="139" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11.5" fill="#374151">Asal Daerah &amp; Status Kelas VII</text>
+  <rect x="20" y="192" width="360" height="50" rx="12" fill="rgba(6,38,28,0.88)" stroke="#C9A24B" stroke-width="2"/>
+  <text x="200" y="218" text-anchor="middle" font-family="Traditional Arabic,Amiri,Tahoma,sans-serif" font-weight="700" font-size="21" fill="#FFFFFF" dir="rtl">مِنْ أَيْنَ أَنْتَ؟ أَنَا طَالِبٌ مِنْ جَاوَى</text>
+  <text x="200" y="236" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="11.5" fill="#EBD28F">Min aina anta? Ana thalibun min Jawa (Asal &amp; Status)</text>
+</svg>
