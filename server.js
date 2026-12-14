@@ -11,6 +11,7 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.mp3': 'audio/mpeg',
@@ -90,6 +91,9 @@ const server = http.createServer((req, res) => {
     'Accept-Ranges': 'bytes',
     'Content-Length': fileSize
   };
+  if (ext === '.webp' || ext === '.png' || ext === '.jpg' || ext === '.jpeg' || ext === '.svg' || ext === '.mp3' || ext === '.mp4') {
+    headers['Cache-Control'] = 'public, max-age=86400';
+  }
   if (ext === '.docx' || ext === '.doc') {
     headers['Content-Disposition'] = `attachment; filename="${path.basename(filePath)}"`;
   }
