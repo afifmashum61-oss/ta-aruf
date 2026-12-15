@@ -4589,11 +4589,12 @@ img {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
-  background: rgba(11, 61, 46, 0.08);
-  padding: 6px;
-  border-radius: 16px;
-  border: 1.5px solid #D9BE70;
+  margin-bottom: 18px;
+  background: linear-gradient(180deg, #FBF5DF, #F3E6BC);
+  padding: 7px;
+  border-radius: 18px;
+  border: 2px solid #D9BE70;
+  box-shadow: 0 5px 0 #C7A44C, 0 10px 20px rgba(107, 74, 18, 0.12);
 }
 .mod-tab-btn {
   flex: 1;
@@ -4601,7 +4602,7 @@ img {
   border: 1.5px solid transparent;
   background: transparent;
   color: #064E3B;
-  border-radius: 12px;
+  border-radius: 13px;
   padding: 10px 14px;
   font-family: 'Lilita One', cursive;
   font-size: 14px;
@@ -4610,40 +4611,168 @@ img {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.16s ease;
+  transition: all 0.18s ease;
 }
 .mod-tab-btn.active {
-  background: linear-gradient(135deg, #0B3D2E, #145A43);
+  background: linear-gradient(180deg, #145A43 0%, #0B3D2E 100%);
   color: #FDE68A;
-  border-color: #C9A24B;
-  box-shadow: 0 4px 12px rgba(6, 78, 59, 0.25);
+  border-color: #EBD28F;
+  box-shadow: 0 4px 0 #052017, 0 6px 14px rgba(6, 78, 59, 0.3);
+  transform: translateY(-1px);
+}
+.vocab-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: linear-gradient(135deg, #ECFDF5, #FFFBEB);
+  border: 1.5px solid #A7F3D0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+.vocab-cat-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0B3D2E, #145A43);
+  color: #FEF08A;
+  font-size: 14.5px;
+  font-weight: 800;
+  border: 1.5px solid #C9A24B;
+  box-shadow: 0 4px 0 #052017, 0 6px 14px rgba(6, 38, 28, 0.18);
 }
 .vocab-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
 }
-.vocab-card {
-  background: #FFFDF7;
-  border: 2px solid #E6D5A7;
-  border-radius: 14px;
-  padding: 12px;
+.vocab-flip-card {
+  perspective: 1100px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.vocab-flip-inner {
+  display: grid;
+  width: 100%;
+  min-height: 206px;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.vocab-flip-card:hover .vocab-flip-inner {
+  transform: translateY(-4px) rotateX(2deg);
+}
+.vocab-flip-card.flipped .vocab-flip-inner {
+  transform: rotateY(180deg);
+}
+.vocab-flip-card.flipped:hover .vocab-flip-inner {
+  transform: rotateY(180deg) translateY(-4px);
+}
+.vocab-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+  padding: 14px 14px 15px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+.vocab-face-front {
+  background: linear-gradient(155deg, #FFFFFF 0%, #FFFDF5 55%, #FEF6DB 100%);
+  border: 2.5px solid #D9BE70;
+  box-shadow: 0 7px 0 #C7A44C, 0 12px 22px rgba(6, 78, 59, 0.14), inset 0 2px 0 rgba(255,255,255,0.95);
+}
+.vocab-face-front::before {
+  content: "";
+  position: absolute;
+  top: -28px;
+  right: -28px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 162, 75, 0.16), transparent 70%);
+  pointer-events: none;
+}
+.vocab-face-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, #0D4B38 0%, #0B3D2E 60%, #06261C 100%);
+  border: 2.5px solid #EBD28F;
+  color: #FFFBEC;
+  box-shadow: 0 7px 0 #041912, 0 14px 24px rgba(6, 38, 28, 0.34), inset 0 1px 0 rgba(235, 210, 143, 0.35);
+}
+.vocab-face-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.vocab-flip-chip {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.vocab-face-back .vocab-flip-chip {
+  background: rgba(235, 210, 143, 0.16);
+  color: #FEF08A;
+  border-color: rgba(235, 210, 143, 0.55);
 }
 .vocab-ar {
   font-family: "Noto Naskh Arabic", "Amiri", serif;
-  font-size: 22px;
+  font-size: clamp(22px, 2.3vw, 26px);
   font-weight: 700;
   color: #064E3B;
   direction: rtl;
   text-align: right;
+  line-height: 1.45;
+  margin-top: 2px;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+}
+.vocab-ex-ar {
+  font-family: "Noto Naskh Arabic", "Amiri", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FEF08A;
+  direction: rtl;
+  text-align: right;
+  line-height: 1.55;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(235, 210, 143, 0.3);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.vocab-ex-id {
+  font-size: 12px;
+  font-weight: 700;
+  color: #E2F5EC;
   line-height: 1.4;
 }
+.vocab-btn-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 6px;
+}
 .audio-btn {
-  background: linear-gradient(135deg, #10B981, #059669);
+  background: linear-gradient(180deg, #10B981, #059669);
   color: #FFFFFF;
   border: 1.5px solid #047857;
   border-radius: 999px;
@@ -4655,16 +4784,28 @@ img {
   align-items: center;
   gap: 5px;
   width: fit-content;
+  box-shadow: 0 3px 0 #047857;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.audio-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #047857;
 }
 .audio-btn.slow {
-  background: #FEF3C7;
+  background: linear-gradient(180deg, #FEF3C7, #FDE68A);
   color: #92400E;
   border-color: #D97706;
+  box-shadow: 0 3px 0 #B45309;
+}
+.audio-btn.slow:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #B45309;
 }
 .audio-btn.stop {
-  background: #FEE2E2;
+  background: linear-gradient(180deg, #FEE2E2, #FECACA);
   color: #991B1B;
-  border-color: #F87171;
+  border-color: #EF4444;
+  box-shadow: 0 3px 0 #B91C1C;
 }
 .audio-btn.playing {
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35);
@@ -8727,28 +8868,28 @@ window.speakArabic = speakArabic;
 // =========================================================
 const UNSUR_VOCAB = [
   { cat: "التَّحِيَّاتُ (Sapaan)", items: [
-    { ar: "أَهْلًا وَسَهْلًا", tr: "Ahlan wa sahlan", id: "Selamat datang" },
-    { ar: "صَبَاحُ الْخَيْرِ", tr: "Shabahul khair", id: "Selamat pagi" },
-    { ar: "مَسَاءُ الْخَيْرِ", tr: "Masa'ul khair", id: "Selamat sore" },
-    { ar: "كَيْفَ حَالُكَ؟", tr: "Kaifa haluka?", id: "Apa kabarmu? (lk)" }
+    { ar: "أَهْلًا وَسَهْلًا", tr: "Ahlan wa sahlan", id: "Selamat datang", exAr: "أَهْلًا وَسَهْلًا بِكَ يَا صَدِيْقِيْ فِي مَدْرَسَتِنَا!", exId: "Selamat datang wahai temanku di madrasah kita!" },
+    { ar: "صَبَاحُ الْخَيْرِ", tr: "Shabahul khair", id: "Selamat pagi", exAr: "صَبَاحُ الْخَيْرِ يَا أُسْتَاذُ، كَيْفَ حَالُكَ الْيَوْمَ؟", exId: "Selamat pagi Ustadz, bagaimana kabarmu hari ini?" },
+    { ar: "مَسَاءُ الْخَيْرِ", tr: "Masa'ul khair", id: "Selamat sore", exAr: "مَسَاءُ الْخَيْرِ يَا عَائِشَةُ، إِلَى أَيْنَ تَذْهَبِيْنَ؟", exId: "Selamat sore Aisyah, ke mana kamu pergi?" },
+    { ar: "كَيْفَ حَالُكَ؟", tr: "Kaifa haluka?", id: "Apa kabarmu? (lk)", exAr: "كَيْفَ حَالُكَ يَا زَيْدُ؟ — بِخَيْرٍ، وَالْحَمْدُ لِلّٰهِ.", exId: "Apa kabarmu Zaid? — Baik, alhamdulillah." }
   ]},
   { cat: "الضَّمَائِرُ وَالْإِشَارَةُ (Kata Ganti & Tunjuk)", items: [
-    { ar: "أَنَا / أَنْتَ / أَنْتِ", tr: "Ana / Anta / Anti", id: "Saya / Kamu (lk) / Kamu (pr)" },
-    { ar: "هُوَ / هِيَ", tr: "Huwa / Hiya", id: "Dia (lk) / Dia (pr)" },
-    { ar: "هٰذَا / هٰذِهِ", tr: "Hadza / Hadzihi", id: "Ini (lk) / Ini (pr)" },
-    { ar: "ذٰلِكَ / تِلْكَ", tr: "Dzalika / Tilka", id: "Itu (lk) / Itu (pr)" }
+    { ar: "أَنَا / أَنْتَ / أَنْتِ", tr: "Ana / Anta / Anti", id: "Saya / Kamu (lk) / Kamu (pr)", exAr: "أَنَا أَحْمَدُ، وَأَنْتَ حَسَنٌ، وَأَنْتِ فَاطِمَةُ.", exId: "Saya Ahmad, kamu (lk) Hasan, dan kamu (pr) Fatimah." },
+    { ar: "هُوَ / هِيَ", tr: "Huwa / Hiya", id: "Dia (lk) / Dia (pr)", exAr: "هُوَ طَالِبٌ نَشِيْطٌ، وَهِيَ طَالِبَةٌ ذَكِيَّةٌ.", exId: "Dia (lk) siswa yang rajin, dan dia (pr) siswi yang cerdas." },
+    { ar: "هٰذَا / هٰذِهِ", tr: "Hadza / Hadzihi", id: "Ini (lk) / Ini (pr)", exAr: "هٰذَا صَدِيْقِيْ عَلِيٌّ، وَهٰذِهِ أُخْتِيْ سَارَةُ.", exId: "Ini temanku (lk) Ali, dan ini saudariku Sarah." },
+    { ar: "ذٰلِكَ / تِلْكَ", tr: "Dzalika / Tilka", id: "Itu (lk) / Itu (pr)", exAr: "ذٰلِكَ مُدِيْرُ الْمَدْرَسَةِ، وَتِلْكَ مُدَرِّسَةُ اللُّغَةِ الْعَرَبِيَّةِ.", exId: "Itu (lk) kepala madrasah, dan itu (pr) guru Bahasa Arab." }
   ]},
   { cat: "أَهْلُ الْمَدْرَسَةِ (Warga Madrasah)", items: [
-    { ar: "طَالِبٌ / طَالِبَةٌ", tr: "Thalibun / Thalibatun", id: "Siswa / Siswi" },
-    { ar: "مُدَرِّسٌ / مُدَرِّسَةٌ", tr: "Mudarrisun / Mudarrisatun", id: "Guru (lk) / Guru (pr)" },
-    { ar: "مُدِيْرُ الْمَدْرَسَةِ", tr: "Mudirul madrasah", id: "Kepala Madrasah" },
-    { ar: "صَدِيْقِيْ / صَدِيْقَتِيْ", tr: "Shadiqii / Shadiqatii", id: "Temanku (lk) / Temanku (pr)" }
+    { ar: "طَالِبٌ / طَالِبَةٌ", tr: "Thalibun / Thalibatun", id: "Siswa / Siswi", exAr: "أَنَا طَالِبٌ جَدِيْدٌ وَأُخْتِيْ طَالِبَةٌ فِي الصَّفِّ السَّابِعِ.", exId: "Saya siswa baru dan saudariku siswi di kelas tujuh." },
+    { ar: "مُدَرِّسٌ / مُدَرِّسَةٌ", tr: "Mudarrisun / Mudarrisatun", id: "Guru (lk) / Guru (pr)", exAr: "الْأُسْتَاذُ عُمَرُ مُدَرِّسٌ، وَالْأُسْتَاذَةُ حَلِيْمَةُ مُدَرِّسَةٌ.", exId: "Ustadz Umar adalah guru (lk), dan Ustadzah Halimah guru (pr)." },
+    { ar: "مُدِيْرُ الْمَدْرَسَةِ", tr: "Mudirul madrasah", id: "Kepala Madrasah", exAr: "ذٰلِكَ الْأُسْتَاذُ مَحْمُوْدٌ، هُوَ مُدِيْرُ الْمَدْرَسَةِ الْمُتَوَسِّطَةِ.", exId: "Itu Ustadz Mahmud, beliau kepala madrasah tsanawiyah." },
+    { ar: "صَدِيْقِيْ / صَدِيْقَتِيْ", tr: "Shadiqii / Shadiqatii", id: "Temanku (lk) / Temanku (pr)", exAr: "هٰذَا صَدِيْقِيْ زَيْدٌ، وَهٰذِهِ صَدِيْقَتِيْ زَهْرَاءُ.", exId: "Ini temanku (lk) Zaid, dan ini temanku (pr) Zahra." }
   ]},
   { cat: "أَدَوَاتُ الِاسْتِفْهَامِ (Kata Tanya)", items: [
-    { ar: "مَا اسْمُكَ؟ / مَا اسْمُكِ؟", tr: "Masmuka / Masmuki?", id: "Siapa namamu? (lk/pr)" },
-    { ar: "مِنْ أَيْنَ أَنْتَ؟", tr: "Min aina anta?", id: "Dari mana asalmu? (lk)" },
-    { ar: "مَنْ هٰذَا؟ / مَنْ هٰذِهِ؟", tr: "Man hadza / hadzihi?", id: "Siapa ini? (lk/pr)" },
-    { ar: "هَلْ أَنْتَ طَالِبٌ؟", tr: "Hal anta thalibun?", id: "Apakah kamu siswa?" }
+    { ar: "مَا اسْمُكَ؟ / مَا اسْمُكِ؟", tr: "Masmuka / Masmuki?", id: "Siapa namamu? (lk/pr)", exAr: "مَا اسْمُكَ يَا أَخِيْ؟ — اِسْمِيْ أَحْمَدُ.", exId: "Siapa namamu saudaraku? — Namaku Ahmad." },
+    { ar: "مِنْ أَيْنَ أَنْتَ؟", tr: "Min aina anta?", id: "Dari mana asalmu? (lk)", exAr: "مِنْ أَيْنَ أَنْتَ يَا حَسَنُ؟ — أَنَا مِنْ جَاوَى الشَّرْقِيَّةِ.", exId: "Dari mana asalmu Hasan? — Saya dari Jawa Timur." },
+    { ar: "مَنْ هٰذَا؟ / مَنْ هٰذِهِ؟", tr: "Man hadza / hadzihi?", id: "Siapa ini? (lk/pr)", exAr: "مَنْ هٰذِهِ الطَّالِبَةُ؟ — هٰذِهِ خَدِيْجَةُ مِنْ سُوْرَابَايَا.", exId: "Siapa siswi ini? — Ini Khadijah dari Surabaya." },
+    { ar: "هَلْ أَنْتَ طَالِبٌ؟", tr: "Hal anta thalibun?", id: "Apakah kamu siswa?", exAr: "هَلْ أَنْتَ طَالِبٌ جَدِيْدٌ؟ — نَعَمْ، أَنَا طَالِبٌ جَدِيْدٌ.", exId: "Apakah kamu siswa baru? — Ya, saya siswa baru." }
   ]}
 ];
 
@@ -8799,22 +8940,74 @@ function openUnsurTab(idx) {
 }
 window.openUnsurTab = openUnsurTab;
 
+function speakVocab(gIdx, iIdx, isExample, rate, btn, ev) {
+  if (ev) ev.stopPropagation();
+  const it = UNSUR_VOCAB[gIdx] && UNSUR_VOCAB[gIdx].items[iIdx];
+  if (!it) return;
+  speakArabic(isExample ? it.exAr : it.ar, rate, btn);
+}
+window.speakVocab = speakVocab;
+
+function toggleVocabFlip(cardEl) {
+  if (!cardEl) return;
+  cardEl.classList.toggle("flipped");
+  snd(600, 0.05);
+}
+window.toggleVocabFlip = toggleVocabFlip;
+
+function flipAllVocab(forceFlip) {
+  document.querySelectorAll("#unsurPane0 .vocab-flip-card").forEach(c => {
+    c.classList.toggle("flipped", forceFlip);
+  });
+  snd(640, 0.06);
+}
+window.flipAllVocab = flipAllVocab;
+
 function renderUnsurModule() {
   const p0 = document.getElementById("unsurPane0");
   if (p0 && !p0.dataset.ready) {
     p0.dataset.ready = "1";
-    p0.innerHTML = UNSUR_VOCAB.map(g => `
-      <div style="margin-bottom:14px;">
-        <h3 style="margin:0 0 8px; color:#064E3B; font-size:16px;">📌 <span class="ar-text">${g.cat}</span></h3>
+    p0.innerHTML = `
+      <div class="vocab-toolbar">
+        <span style="font-size:13px; font-weight:800; color:#065F46;">💡 Klik / ketuk kartu 3D untuk membalik dan melihat <b>contoh kalimat</b> di baliknya!</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="skill-mini-btn" onclick="flipAllVocab(true)">🔄 Balik Semua</button>
+          <button class="skill-mini-btn alt" onclick="flipAllVocab(false)">↺ Tutup Semua</button>
+        </div>
+      </div>` + UNSUR_VOCAB.map((g, gIdx) => `
+      <div style="margin-bottom:16px;">
+        <div class="vocab-cat-header"><span>📌</span> <span class="ar-text">${g.cat}</span></div>
         <div class="vocab-grid">
-          ${g.items.map(it => `
-            <div class="vocab-card">
-              <div class="vocab-ar">${it.ar}</div>
-              <div style="font-size:12px; color:#92400E; font-weight:800;">${it.tr}</div>
-              <div style="font-size:13px; color:#1F2937; font-weight:700;">${it.id}</div>
-              <div style="display:flex; gap:6px; margin-top:auto;">
-                <button class="audio-btn" onclick="speakArabic('${it.ar.replace(/'/g,"\\'")}', 0.9, this)">🔊 Dengar</button>
-                <button class="audio-btn slow" onclick="speakArabic('${it.ar.replace(/'/g,"\\'")}', 0.68, this)">🐢 Pelan</button>
+          ${g.items.map((it, iIdx) => `
+            <div class="vocab-flip-card" role="button" tabindex="0" onclick="toggleVocabFlip(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVocabFlip(this);}" aria-label="Kartu ${it.tr}, ketuk untuk melihat contoh kalimat">
+              <div class="vocab-flip-inner">
+                <!-- Sisi Depan 3D -->
+                <div class="vocab-face vocab-face-front">
+                  <div class="vocab-face-top">
+                    <span style="font-size:11px; font-weight:800; color:#059669;">📖 Mufradat ${iIdx + 1}</span>
+                    <span class="vocab-flip-chip">🔄 Balik · Contoh</span>
+                  </div>
+                  <div class="vocab-ar">${it.ar}</div>
+                  <div style="font-size:12.5px; color:#92400E; font-weight:800;">${it.tr}</div>
+                  <div style="font-size:13.5px; color:#1F2937; font-weight:800;">${it.id}</div>
+                  <div class="vocab-btn-row">
+                    <button class="audio-btn" onclick="speakVocab(${gIdx}, ${iIdx}, false, 0.9, this, event)">🔊 Dengar</button>
+                    <button class="audio-btn slow" onclick="speakVocab(${gIdx}, ${iIdx}, false, 0.68, this, event)">🐢 Pelan</button>
+                  </div>
+                </div>
+                <!-- Sisi Belakang 3D: Contoh Kalimat -->
+                <div class="vocab-face vocab-face-back">
+                  <div class="vocab-face-top">
+                    <span class="vocab-flip-chip">✨ Contoh Kalimat</span>
+                    <span class="vocab-flip-chip">↩ Kembali</span>
+                  </div>
+                  <div class="vocab-ex-ar">${it.exAr}</div>
+                  <div class="vocab-ex-id">${it.exId}</div>
+                  <div class="vocab-btn-row">
+                    <button class="audio-btn" onclick="speakVocab(${gIdx}, ${iIdx}, true, 0.88, this, event)">🔊 Putar Kalimat</button>
+                    <button class="audio-btn slow" onclick="speakVocab(${gIdx}, ${iIdx}, true, 0.65, this, event)">🐢 Pelan</button>
+                  </div>
+                </div>
               </div>
             </div>
           `).join("")}
