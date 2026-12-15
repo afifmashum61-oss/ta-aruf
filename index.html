@@ -3078,44 +3078,29 @@ canvas#pf{width:100%;max-width:640px;background:#0a2e23;border:3px solid var(--a
   }
   .app-navbar {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
     gap: 8px !important;
-    padding: 10px 8px 8px !important;
+    padding: 8px 10px !important;
     border-radius: 18px !important;
     margin-bottom: 12px !important;
   }
   .nav-brand {
-    width: 100% !important;
-    justify-content: center !important;
+    width: auto !important;
+    justify-content: flex-start !important;
     gap: 8px !important;
   }
-  .nav-center {
-    width: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    flex-wrap: nowrap !important;
-    gap: 3px !important;
-    padding: 4px 2px !important;
-    white-space: nowrap !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-    box-sizing: border-box !important;
+  .brand-title {
+    font-size: 14.5px !important;
   }
-  .nav-center::-webkit-scrollbar {
-    display: none !important;
+  .brand-sub {
+    font-size: 10px !important;
   }
-  .nav-link-btn {
-    padding: 6px 8px !important;
-    font-size: 12px !important;
-    flex-shrink: 0 !important;
-    white-space: nowrap !important;
-    letter-spacing: -0.2px !important;
-  }
-  .nav-link-btn.active {
-    padding: 6px 10px !important;
+  .nav-logo {
+    width: 34px !important;
+    height: 34px !important;
   }
   .mockup-hero-card {
     min-height: auto !important;
@@ -3489,9 +3474,9 @@ body.game-fs-active .game-view-container {
   gap: 6px !important;
 }
 .gb .bc {
-  width: calc((100% - 36px) / 7) !important;
-  max-width: 95px !important;
-  flex: 0 0 calc((100% - 36px) / 7) !important;
+  width: calc((100% - 30px) / 6) !important;
+  max-width: 104px !important;
+  flex: 0 0 calc((100% - 30px) / 6) !important;
   box-sizing: border-box !important;
 }
 @media (max-width: 768px) {
@@ -4273,6 +4258,501 @@ img {
   backface-visibility: hidden;
 }
 
+/* =========================================================
+   NAVBAR PORTAL SWITCHER, SIMPLIFIED HOME, PETA, UNSUR & ISTIMA/HIWAR
+   ========================================================= */
+.portal-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #F3F4F6;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 999px;
+  padding: 3px;
+  flex-shrink: 0;
+}
+.nav-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.hamburger-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 2px solid #C9A24B;
+  background: linear-gradient(135deg, #0B3D2E, #145A43);
+  color: #FDE68A;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4.5px;
+  padding: 0;
+  box-shadow: 0 3px 10px rgba(6, 78, 59, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+  flex-shrink: 0;
+}
+.hamburger-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+.hamburger-btn span {
+  display: block;
+  width: 20px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #FDE68A;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.hamburger-btn[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.hamburger-btn[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+.hamburger-btn[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+.nav-drawer-wrap {
+  position: relative;
+  z-index: 60;
+}
+.nav-drawer {
+  display: none;
+  position: absolute;
+  top: -10px;
+  right: 0;
+  width: min(310px, calc(100vw - 36px));
+  background: #FFFDF7;
+  border: 2.5px solid #C9A24B;
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 18px 40px rgba(6, 38, 28, 0.26);
+  z-index: 65;
+}
+.nav-drawer.open {
+  display: block;
+  animation: in 0.16s ease;
+}
+.nav-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.nav-drawer .nav-link-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+}
+.nav-drawer-divider {
+  height: 1px;
+  background: #E5D6A8;
+  margin: 4px 6px;
+}
+.portal-pill {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: 'Lilita One', cursive;
+  font-size: 12.5px;
+  cursor: pointer;
+  background: transparent;
+  color: #374151;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.portal-pill.active-siswa {
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+}
+.portal-pill.active-guru {
+  background: linear-gradient(135deg, #0B3D2E, #06261C);
+  color: #EBD28F;
+  box-shadow: 0 2px 8px rgba(6, 38, 28, 0.35);
+}
+.hero-portal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.hero-btn-guru {
+  background: linear-gradient(180deg, #0B3D2E, #06261C);
+  color: #FDE68A;
+  border: 2px solid #C9A24B;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-family: 'Lilita One', cursive;
+  font-size: 15.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 5px 14px rgba(6, 38, 28, 0.25);
+  transition: all 0.18s ease;
+}
+.hero-btn-guru:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+.hero-ar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 251, 236, 0.92);
+  border: 1.5px solid #C9A24B;
+  color: #064E3B;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  width: fit-content;
+}
+.home-summary-card {
+  background: linear-gradient(135deg, #FFFDF5 0%, #F0FDF4 100%);
+  border: 2.5px solid #E6D5A7;
+  border-radius: 22px;
+  padding: 16px 20px;
+  box-shadow: 0 8px 22px rgba(6, 78, 59, 0.08);
+}
+.home-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed #D9C386;
+}
+.home-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.home-quick-card {
+  background: #FFFFFF;
+  border: 2px solid #E6D5A7;
+  border-radius: 16px;
+  padding: 14px 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.home-quick-card:hover {
+  transform: translateY(-3px);
+  border-color: #10B981;
+  box-shadow: 0 8px 18px rgba(16, 185, 129, 0.14);
+}
+.home-quick-ico {
+  font-size: 24px;
+  line-height: 1;
+}
+.home-quick-title {
+  font-family: 'Lilita One', cursive;
+  font-size: 15px;
+  color: #064E3B;
+}
+.home-quick-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4B5563;
+  line-height: 1.35;
+}
+
+/* Peta Pembelajaran Berbasis Keterampilan Berbahasa */
+.peta-block {
+  background: #FFFFFF;
+  border: 2.5px solid #E6D5A7;
+  border-radius: 22px;
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 22px rgba(6, 78, 59, 0.07);
+}
+.peta-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.peta-block-title {
+  font-family: 'Lilita One', cursive;
+  font-size: 19px;
+  color: #064E3B;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.peta-step-tag {
+  background: #FEF3C7;
+  border: 1.5px solid #F59E0B;
+  color: #92400E;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.unsur-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.maharah-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.skill-card {
+  background: linear-gradient(180deg, #FFFDF7, #F8FAFC);
+  border: 2px solid #D9BE70;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skill-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.skill-ar-pill {
+  font-family: "Noto Naskh Arabic", "Amiri", serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #065F46;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  direction: rtl;
+}
+.skill-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.skill-mini-btn {
+  background: #0B3D2E;
+  color: #FFFBEC;
+  border: 1.5px solid #C9A24B;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.skill-mini-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+.skill-mini-btn.alt {
+  background: #FFFBEB;
+  color: #78350F;
+  border-color: #D97706;
+}
+
+/* Modul Unsur Bahasa & Istima-Hiwar */
+.ar-text {
+  font-family: "Noto Naskh Arabic", "Amiri", serif;
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+.mod-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  background: rgba(11, 61, 46, 0.08);
+  padding: 6px;
+  border-radius: 16px;
+  border: 1.5px solid #D9BE70;
+}
+.mod-tab-btn {
+  flex: 1;
+  min-width: 150px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #064E3B;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-family: 'Lilita One', cursive;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+.mod-tab-btn.active {
+  background: linear-gradient(135deg, #0B3D2E, #145A43);
+  color: #FDE68A;
+  border-color: #C9A24B;
+  box-shadow: 0 4px 12px rgba(6, 78, 59, 0.25);
+}
+.vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.vocab-card {
+  background: #FFFDF7;
+  border: 2px solid #E6D5A7;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vocab-ar {
+  font-family: "Noto Naskh Arabic", "Amiri", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #064E3B;
+  direction: rtl;
+  text-align: right;
+  line-height: 1.4;
+}
+.audio-btn {
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #FFFFFF;
+  border: 1.5px solid #047857;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+}
+.audio-btn.slow {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #D97706;
+}
+.audio-btn.stop {
+  background: #FEE2E2;
+  color: #991B1B;
+  border-color: #F87171;
+}
+.audio-btn.playing {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35);
+}
+.qawaid-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 14px;
+  font-size: 13.5px;
+}
+.qawaid-table th, .qawaid-table td {
+  border: 1.5px solid #E6D5A7;
+  padding: 9px 10px;
+  text-align: left;
+  vertical-align: middle;
+}
+.qawaid-table th {
+  background: #0B3D2E;
+  color: #FDE68A;
+}
+.istima-card, .hiwar-box {
+  background: #FFFDF7;
+  border: 2px solid #D9BE70;
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.hiwar-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #E5E7EB;
+  background: #FFFFFF;
+  margin-bottom: 8px;
+  transition: all 0.18s ease;
+}
+.hiwar-line.active-line {
+  border-color: #10B981;
+  background: #ECFDF5;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.16);
+}
+.hiwar-speaker {
+  font-size: 12px;
+  font-weight: 900;
+  color: #92400E;
+  background: #FEF3C7;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.portal-guru-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.portal-guru-card {
+  background: #FFFFFF;
+  border: 2.5px solid #D9BE70;
+  border-radius: 20px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.08);
+}
+
+@media(max-width: 900px) {
+  .home-quick-grid { grid-template-columns: repeat(2, 1fr); }
+  .portal-guru-grid { grid-template-columns: 1fr; }
+}
+@media(max-width: 768px) {
+  .unsur-grid-2, .maharah-grid-4 { grid-template-columns: 1fr; }
+  .portal-switcher { margin-left: auto; }
+  .portal-pill { padding: 5px 9px; font-size: 11.5px; }
+  .hiwar-line { flex-direction: column; }
+}
+@media(max-width: 480px) {
+  .home-quick-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .hero-portal-actions { flex-direction: column; align-items: stretch; }
+  .hero-btn-cta, .hero-btn-guru { width: 100%; justify-content: center; }
+  .mod-tab-btn { min-width: 100%; }
+}
+body.game-fs-active .app-navbar, body.game-fs-active .nav-drawer-wrap { display: none !important; }
+@media print { .app-navbar, .nav-drawer-wrap { display: none !important; } }
+
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -4281,85 +4761,293 @@ img {
 <button id="mute" aria-label="Suara hidup/mati"></button>
 <div class="wrap">
 
-<section class="screen on" id="menu">
-  <!-- Screen 1: Top Floating Navbar -->
-  <header class="app-navbar">
+  <!-- Shared Persistent Top Navbar with Hamburger Menu -->
+  <header class="app-navbar" id="mainNavbar">
     <div class="nav-left">
       <div class="nav-brand" onclick="go('menu')">
         <img decoding="async" src="assets/sijenius_logo.webp" alt="Si Jenius" class="nav-logo">
         <div class="nav-brand-text">
-          <span class="brand-title">Petualangan Bahasa Arab</span>
-          <span class="brand-sub">Sahabat Belajar</span>
+          <span class="brand-title">SI JENIUS · Bahasa Arab</span>
+          <span class="brand-sub">Kelas VII · Materi التَّعَارُفُ</span>
         </div>
       </div>
     </div>
-    
-    <nav class="nav-center">
-      <button class="nav-link-btn active" onclick="go('menu'); window.scrollTo({top:0,behavior:'smooth'})">🏠 Beranda</button>
-      <button class="nav-link-btn" onclick="go('sl')">Petualangan Mufrodat</button>
-      <button class="nav-link-btn" onclick="go('pl')">Game Ular Tangga</button>
-      <button class="nav-link-btn" onclick="go('lk')">Chatbot</button>
-      <button class="nav-link-btn" onclick="scrollToSection('profileSection')">Profil</button>
-      <button class="nav-link-btn nav-link-guru" onclick="openGuruAccess()" style="background:linear-gradient(135deg,#0B3D2E,#06261C);color:#EBD28F;border:1.5px solid #C9A24B;display:inline-flex;align-items:center;gap:4px;"><span>👨‍🏫</span><span>Dashboard Guru</span></button>
-    </nav>
+
+    <div class="nav-right-controls">
+      <div class="portal-switcher" role="group" aria-label="Pilihan Portal Akses">
+        <button class="portal-pill active-siswa" id="navPortalSiswa" onclick="go('peta')">🎓 Siswa</button>
+        <button class="portal-pill" id="navPortalGuru" onclick="go('portalGuru')">👨‍🏫 Guru</button>
+      </div>
+      <button class="hamburger-btn" id="navHamburgerBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navDrawer" onclick="toggleNavDrawer(event)">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </header>
 
-  <!-- Screen 1: Modern Hero Card -->
+  <div class="nav-drawer-wrap">
+    <nav class="nav-drawer" id="navDrawer" aria-label="Menu Navigasi Utama">
+      <div class="nav-drawer-list" id="mainNavLinks">
+        <button class="nav-link-btn active" data-nav="menu" onclick="go('menu')">🏠 Beranda</button>
+        <button class="nav-link-btn" data-nav="peta" onclick="go('peta')">🧭 Peta Belajar</button>
+        <button class="nav-link-btn" data-nav="unsur" onclick="go('unsur')">📘 Unsur Bahasa</button>
+        <button class="nav-link-btn" data-nav="istima" onclick="go('istima')">🎧 Istima’ &amp; Hiwar</button>
+        <button class="nav-link-btn" data-nav="misi" onclick="go('misi')">🎯 Misi &amp; Media</button>
+        <button class="nav-link-btn" data-nav="profil" onclick="go('profil')">👤 Profil &amp; Sertifikat</button>
+        <div class="nav-drawer-divider"></div>
+        <button class="nav-link-btn" data-nav="portalGuru" onclick="go('portalGuru')">👨‍🏫 Portal Guru &amp; RPP KBC</button>
+      </div>
+    </nav>
+  </div>
+
+<!-- ======================================================== -->
+<!-- SCREEN: BERANDA (SEDERHANA: SELAMAT DATANG & PILIH PORTAL) -->
+<!-- ======================================================== -->
+<section class="screen on" id="menu">
   <div class="mockup-hero-card">
     <div class="hero-content">
+      <div class="hero-ar-badge">
+        <span class="ar-text">أَهْلًا وَسَهْلًا بِكُمْ</span>
+        <span>· Bahasa Arab Kelas VII</span>
+      </div>
       <h1 class="hero-big-title">
         Selamat Datang<br>di <span class="highlight-green">SI JENIUS</span>
       </h1>
       <p class="hero-desc">
-        Belajar Bahasa Arab jadi lebih mudah,<br>seru dan menyenangkan!
+        Media pembelajaran interaktif materi <b>التَّعَارُفُ (Perkenalan)</b> yang terstruktur dari Unsur Bahasa hingga Maharah Istima’, Kalam, Qira’ah, dan Kitabah.
       </p>
 
-      <div class="hero-action-row" style="margin-top:4px;">
-        <button class="hero-btn-cta" onclick="startLearningMisi()">
-          <span>Mulai Belajar</span>
+      <div class="hero-portal-actions">
+        <button class="hero-btn-cta" onclick="go('peta')">
+          <span>🎓 Masuk Portal Siswa</span>
           <span class="hero-play-icon">▶</span>
+        </button>
+        <button class="hero-btn-guru" onclick="go('portalGuru')">
+          <span>👨‍🏫 Masuk Portal Guru</span>
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- 4 Bottom Pills sitting over the cloud horizon -->
-    <div class="hero-quick-pills">
-      <button class="hero-qp-item" onclick="go('sl')">
-        <span style="font-size:16px;">🧭</span>
-        <span>Petualangan Mufrodat</span>
+  <div class="home-summary-card">
+    <div class="home-summary-top">
+      <div style="font-size:13.5px; font-weight:800; color:#064E3B;">
+        🚀 <b>Alur Singkat Belajar Hari Ini:</b> <span id="homeSummaryStatus">0 dari 4 misi selesai · 0 ⭐</span>
+      </div>
+      <button class="skill-mini-btn" onclick="go('peta')">Buka Peta Pembelajaran Lengkap ➔</button>
+    </div>
+    <div class="home-quick-grid">
+      <button class="home-quick-card" onclick="go('unsur')">
+        <span class="home-quick-ico">📘</span>
+        <span class="home-quick-title">1. Unsur Bahasa</span>
+        <span class="home-quick-sub">Mufradat + Audio &amp; Qawaid dasar At-Ta’aruf</span>
       </button>
-      <button class="hero-qp-item" onclick="go('pl')">
-        <span style="font-size:16px;">🎲</span>
-        <span>Game Ular Tangga</span>
+      <button class="home-quick-card" onclick="openIstimaTab(0); go('istima')">
+        <span class="home-quick-ico">🎧</span>
+        <span class="home-quick-title">2. Istima’ &amp; Hiwar</span>
+        <span class="home-quick-sub">Simak audio, praktik dialog &amp; evaluasi</span>
       </button>
-      <button class="hero-qp-item" onclick="go('lk')">
-        <span style="font-size:16px;">🤖</span>
-        <span>Chatbot AI</span>
+      <button class="home-quick-card" onclick="go('misi')">
+        <span class="home-quick-ico">🎯</span>
+        <span class="home-quick-title">3. Misi &amp; Media</span>
+        <span class="home-quick-sub">Tantangan Misi 1–4, Video, Komik &amp; Game</span>
       </button>
-      <button class="hero-qp-item" onclick="go('rp')">
-        <span style="font-size:16px;">📋</span>
-        <span>RPP KBC</span>
+      <button class="home-quick-card" onclick="go('profil')">
+        <span class="home-quick-ico">🏆</span>
+        <span class="home-quick-title">4. Profil &amp; Sertifikat</span>
+        <span class="home-quick-sub">Lihat skor latihan, bintang &amp; cetak piagam</span>
       </button>
     </div>
   </div>
+</section>
 
-  <div class="pilih-menu-card-wrap" id="pilihMenuSection">
-    <!-- Header matching Gambar 2 -->
-    <div class="pilih-menu-header-row">
-      <button class="menu-round-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Ke Atas">🏠</button>
-      <div class="menu-plaque-title-box">
-        <div class="menu-plaque-pill">
-          <span>✦</span>
-          <span>Pilih Menu Pembelajaran</span>
-          <span>✦</span>
+<!-- ======================================================== -->
+<!-- SCREEN: PETA PEMBELAJARAN (BERBASIS KETERAMPILAN BAHASA) -->
+<!-- ======================================================== -->
+<section class="screen" id="peta">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+    <button class="back" data-go="menu">⬅ Kembali ke Beranda</button>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="skill-mini-btn alt" onclick="go('profil')">👤 Profil &amp; Nilai</button>
+      <button class="skill-mini-btn" onclick="startLearningMisi()">▶ Lanjutkan Misi</button>
+    </div>
+  </div>
+
+  <!-- Ringkasan Peta Belajar -->
+  <div class="peta-block" style="padding:14px 18px;">
+    <div class="peta-block-head" style="margin-bottom:4px;">
+      <h2 class="peta-block-title">🧭 Peta Pembelajaran Bahasa Arab · <span class="ar-text">التَّعَارُفُ</span></h2>
+      <span class="peta-step-tag" id="petaProgressSummary">0 dari 4 misi selesai · 0 ⭐</span>
+    </div>
+    <p style="margin:0; font-size:13px; color:#4B5563;">Ikuti alur belajar berurutan dari <b>Tahap 1 (Unsur Bahasa)</b> → <b>Tahap 2 (4 Maharah &amp; Istima’/Hiwar)</b> → <b>Tahap 3 (Misi &amp; Media)</b>.</p>
+  </div>
+
+  <!-- Tahap 1: Unsur Bahasa -->
+  <div class="peta-block">
+    <div class="peta-block-head">
+      <h3 class="peta-block-title"><span>📘</span> <span>Tahap 1 · Unsur Bahasa</span> <span class="ar-text" style="font-size:16px; color:#047857;">(عَنَاصِرُ اللُّغَةِ)</span></h3>
+      <span class="peta-step-tag">Fondasi Kosakata &amp; Struktur</span>
+    </div>
+    <div class="unsur-grid-2">
+      <div class="skill-card">
+        <div class="skill-card-head">
+          <strong style="color:#064E3B; font-size:15px;">Mufradat (Kosakata + Audio)</strong>
+          <span class="skill-ar-pill">الْمُفْرَدَاتُ</span>
         </div>
-        <p class="menu-plaque-subtitle">Ayo pilih menu yang ingin kamu pelajari!</p>
+        <p style="margin:0; font-size:12.5px; color:#4B5563;">Pelajari kosakata sapaan, profesi madrasah, &amp; kata tanya beserta audio pelafalan dan eksplorasi 3D.</p>
+        <div class="skill-btn-group">
+          <button class="skill-mini-btn" onclick="openUnsurTab(0); go('unsur')">🔊 Belajar Mufradat</button>
+          <button class="skill-mini-btn alt" onclick="go('sl')">🧭 Petualangan Mufrodat 3D</button>
+        </div>
       </div>
-      <button class="menu-round-btn" onclick="document.getElementById('mute').click()" title="Pengaturan Suara">⚙️</button>
+      <div class="skill-card">
+        <div class="skill-card-head">
+          <strong style="color:#064E3B; font-size:15px;">Qawaid &amp; Tarakib (Struktur)</strong>
+          <span class="skill-ar-pill">التَّرَاكِيْبُ</span>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:#4B5563;">Pahami Mubtada’ + Khabar, Isim Dhamir, Isim Isyarah mudzakkar/muannats, serta latihan struktur.</p>
+        <div class="skill-btn-group">
+          <button class="skill-mini-btn" onclick="openUnsurTab(1); go('unsur')">📐 Materi Qawaid</button>
+          <button class="skill-mini-btn alt" onclick="openUnsurTab(2); go('unsur')">🎯 Latihan Unsur Bahasa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tahap 2: 4 Maharah (Keterampilan Berbahasa) -->
+  <div class="peta-block">
+    <div class="peta-block-head">
+      <h3 class="peta-block-title"><span>🌟</span> <span>Tahap 2 · 4 Keterampilan Berbahasa</span> <span class="ar-text" style="font-size:16px; color:#047857;">(الْمَهَارَاتُ اللُّغَوِيَّةُ)</span></h3>
+      <span class="peta-step-tag">Istima’ → Kalam → Qira’ah → Kitabah</span>
+    </div>
+    <div class="maharah-grid-4">
+      <div class="skill-card">
+        <div class="skill-card-head">
+          <strong style="color:#064E3B; font-size:15px;">1. Maharah Istima’ (Menyimak)</strong>
+          <span class="skill-ar-pill">مَهَارَةُ الِاسْتِمَاعِ</span>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:#4B5563;">Simak audio perkenalan Arab berkecepatan normal/pelan, video materi, dan kerjakan latihan istima’.</p>
+        <div class="skill-btn-group">
+          <button class="skill-mini-btn" onclick="openIstimaTab(0); go('istima')">🎧 Audio &amp; Latihan Istima’</button>
+          <button class="skill-mini-btn alt" onclick="go('vp')">🎬 Video Materi &amp; Vlog</button>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-head">
+          <strong style="color:#064E3B; font-size:15px;">2. Maharah Kalam (Berbicara &amp; Hiwar)</strong>
+          <span class="skill-ar-pill">مَهَارَةُ الْكَلَامِ</span>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:#4B5563;">Simak dialog hiwar lengkap, praktik role-play pembicara A/B, dan berlatih tanya jawab AI.</p>
+        <div class="skill-btn-group">
+          <button class="skill-mini-btn" onclick="openIstimaTab(1); go('istima')">💬 Hiwar &amp; Latihan</button>
+          <button class="skill-mini-btn alt" onclick="m1(); go('m1')">🎭 Misi 1: Role-Play</button>
+          <button class="skill-mini-btn alt" onclick="go('lk')">🤖 Chatbot AI</button>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-head">
+          <strong style="color:#064E3B; font-size:15px;">3. Maharah Qira’ah (Membaca)</strong>
+          <span class="skill-ar-pill">مَهَارَةُ الْقِرَاءَةِ</span>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:#4B5563;">Baca komik bergambar At-Ta’aruf dan uji pemahaman teks Arab berharakat lewat kuis interaktif.</p>
+        <div class="skill-btn-group">
+          <button class="skill-mini-btn" onclick="go('km'); if(window.jumpToComicPage)jumpToComicPage(0);">📖 Komik Ta’aruf</button>
+          <button class="skill-mini-btn alt" onclick="openKahootQuiz(); go('kh')">⚡ Kuis Kahoot Arab</button>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-head">
+          <strong style="color:#064E3B; font-size:15px;">4. Maharah Kitabah &amp; Evaluasi</strong>
+          <span class="skill-ar-pill">مَهَارَةُ الْكِتَابَةِ</span>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:#4B5563;">Susun urutan kalimat hiwar, mainkan Game Ular Tangga Kuis, dan selesaikan Evaluasi Akhir.</p>
+        <div class="skill-btn-group">
+          <button class="skill-mini-btn" onclick="openIstimaTab(2); go('istima')">📝 Evaluasi Istima’ &amp; Hiwar</button>
+          <button class="skill-mini-btn alt" onclick="go('pl')">🎲 Game Ular Tangga</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tahap 3: Akses ke Menu Misi Bertahap & Media -->
+  <div class="peta-block">
+    <div class="peta-block-head" style="margin-bottom:6px;">
+      <h3 class="peta-block-title"><span>🎯</span> <span>Tahap 3 · Misi Bertahap &amp; Media Interaktif</span></h3>
+      <span class="peta-step-tag">Setelah Istima’ &amp; Hiwar</span>
+    </div>
+    <p style="margin:0 0 12px; font-size:13px; color:#4B5563;">Selesaikan 4 tantangan Misi bertahap serta jelajahi Video, Komik, Mufrodat 3D, Game Ular Tangga, Kahoot, dan Chatbot AI.</p>
+    <button class="hero-btn-cta" onclick="go('misi')">
+      <span>🎯 Buka Menu Misi &amp; Media</span>
+      <span class="hero-play-icon">➔</span>
+    </button>
+  </div>
+</section>
+
+<!-- ======================================================== -->
+<!-- SCREEN: PEMBELAJARAN UNSUR BAHASA (MUFRADAT & QAWAID)    -->
+<!-- ======================================================== -->
+<section class="screen" id="unsur">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+    <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
+    <button class="audio-btn stop" onclick="stopArabicAudio()">⏹ Hentikan Audio</button>
+  </div>
+  <div class="panel">
+    <h2>📘 Pembelajaran Unsur Bahasa (<span class="ar-text">عَنَاصِرُ اللُّغَةِ</span>)</h2>
+    <p>Pelajari kosakata (<i>Mufradat</i>) beserta audio pelafalan dan kaidah struktur kalimat (<i>Qawaid/Tarakib</i>) bab <b>التَّعَارُفُ</b>.</p>
+
+    <div class="mod-tabs" role="tablist">
+      <button class="mod-tab-btn active" id="unsurTabBtn0" onclick="openUnsurTab(0)">📘 Mufradat + Audio</button>
+      <button class="mod-tab-btn" id="unsurTabBtn1" onclick="openUnsurTab(1)">📐 Qawaid / Tarakib</button>
+      <button class="mod-tab-btn" id="unsurTabBtn2" onclick="openUnsurTab(2)">🎯 Latihan Unsur Bahasa</button>
     </div>
 
-    <!-- Progress bar misi -->
-    <div class="pbar-wrapper" style="margin:0 auto 16px; max-width:760px; padding:0 4px;">
+    <div id="unsurPane0"></div>
+    <div id="unsurPane1" style="display:none;"></div>
+    <div id="unsurPane2" style="display:none;"></div>
+  </div>
+</section>
+
+<!-- ======================================================== -->
+<!-- SCREEN: AUDIO & LATIHAN ISTIMA' + HIWAR + EVALUASI       -->
+<!-- ======================================================== -->
+<section class="screen" id="istima">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+    <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span id="audioVoiceInfo" style="font-size:12px; font-weight:800; color:#065F46; background:#ECFDF5; border:1px solid #A7F3D0; padding:5px 10px; border-radius:999px;">🔊 Audio Arab Siap</span>
+      <button class="audio-btn stop" onclick="stopArabicAudio()">⏹ Hentikan Audio</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🎧 Pusat Audio, Istima’ &amp; Hiwar (<span class="ar-text">الِاسْتِمَاعُ وَالْحِوَارُ</span>)</h2>
+    <p>Latih pendengaran Bahasa Arab (<i>Istima’</i>), praktik percakapan (<i>Hiwar</i>) dengan audio per kalimat, serta kerjakan evaluasinya.</p>
+
+    <div class="mod-tabs" role="tablist">
+      <button class="mod-tab-btn active" id="istimaTabBtn0" onclick="openIstimaTab(0)">🎧 Audio &amp; Latihan Istima’</button>
+      <button class="mod-tab-btn" id="istimaTabBtn1" onclick="openIstimaTab(1)">💬 Hiwar &amp; Praktik</button>
+      <button class="mod-tab-btn" id="istimaTabBtn2" onclick="openIstimaTab(2)">📝 Evaluasi Istima’ &amp; Hiwar</button>
+    </div>
+
+    <div id="istimaPane0"></div>
+    <div id="istimaPane1" style="display:none;"></div>
+    <div id="istimaPane2" style="display:none;"></div>
+  </div>
+</section>
+
+<!-- ======================================================== -->
+<!-- SCREEN: MISI BERTAHAP & MEDIA (SETELAH ISTIMA' & HIWAR)  -->
+<!-- ======================================================== -->
+<section class="screen" id="misi">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+    <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="skill-mini-btn alt" onclick="openIstimaTab(0); go('istima')">🎧 Kembali ke Istima’ &amp; Hiwar</button>
+      <button class="skill-mini-btn" onclick="startLearningMisi()">▶ Mulai / Lanjut Misi</button>
+    </div>
+  </div>
+
+  <div class="peta-block" style="padding:14px 18px;">
+    <div class="pbar-wrapper" style="margin:0; max-width:100%;">
       <div class="bar" id="pbar" role="progressbar" aria-label="Kemajuan misi" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
         <i id="pb"></i>
       </div>
@@ -4368,12 +5056,37 @@ img {
         <span id="pstarTotal">0 ⭐ Terkumpul</span>
       </div>
     </div>
+  </div>
 
-    <!-- Row 1: 4 Mission Cards (Misi 1 - 4) exactly matching Gambar 2 -->
+  <div class="pilih-menu-card-wrap" id="pilihMenuSection">
+    <div class="pilih-menu-header-row">
+      <button class="menu-round-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Ke Atas">🏠</button>
+      <div class="menu-plaque-title-box">
+        <div class="menu-plaque-pill">
+          <span>✦</span>
+          <span>Misi Bertahap &amp; Media Interaktif</span>
+          <span>✦</span>
+        </div>
+        <p class="menu-plaque-subtitle">Selesaikan Misi 1–4 untuk membuka Medali &amp; Sertifikat!</p>
+      </div>
+      <button class="menu-round-btn" onclick="document.getElementById('mute').click()" title="Pengaturan Suara">⚙️</button>
+    </div>
+
+    <!-- Row 1: 4 Mission Cards (Misi 1 - 4) -->
     <div class="grid gm" id="gm"></div>
 
-    <!-- Row 2: 6 Interactive Media Cards exactly matching Gambar 2 -->
+    <!-- Row 2: Media Feature Badges Siswa -->
     <div class="grid gb" id="gb"></div>
+  </div>
+</section>
+
+<!-- ======================================================== -->
+<!-- SCREEN: PROFIL & CAPAIAN PRESTASI SISWA                  -->
+<!-- ======================================================== -->
+<section class="screen" id="profil">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+    <button class="back" data-go="menu">⬅ Kembali ke Beranda</button>
+    <button class="skill-mini-btn" onclick="go('peta')">🧭 Buka Peta Belajar</button>
   </div>
 
   <div class="mockup-profile-card" id="profileSection">
@@ -4387,7 +5100,6 @@ img {
     </div>
 
     <div class="mockup-profile-grid">
-      <!-- Left: User Identity -->
       <div class="profile-user-box">
         <div style="flex:1; min-width:0;">
           <label style="font-size:11.5px; font-weight:800; color:#047857; display:block; margin-bottom:2px;">Nama Siswa:</label>
@@ -4398,7 +5110,6 @@ img {
         </div>
       </div>
 
-      <!-- Right: Stat Tiles & Bar -->
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div class="profile-stat-3">
           <div class="p-stat-box">
@@ -4426,32 +5137,92 @@ img {
         </div>
       </div>
     </div>
+
+    <div style="margin-top:16px; padding-top:14px; border-top:1.5px dashed #E5D6A8;">
+      <div style="font-size:13px; font-weight:800; color:#064E3B; margin-bottom:8px;">📊 Capaian Keterampilan &amp; Evaluasi Bahasa Arab:</div>
+      <div class="profile-stat-3" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+        <div class="p-stat-box">
+          <div class="p-stat-lbl">📘 Unsur Bahasa</div>
+          <div class="p-stat-val" id="profileUnsurVal">-</div>
+        </div>
+        <div class="p-stat-box">
+          <div class="p-stat-lbl">🎧 Latihan Istima’</div>
+          <div class="p-stat-val" id="profileIstimaVal">-</div>
+        </div>
+        <div class="p-stat-box">
+          <div class="p-stat-lbl">💬 Latihan Hiwar</div>
+          <div class="p-stat-val" id="profileHiwarVal">-</div>
+        </div>
+        <div class="p-stat-box">
+          <div class="p-stat-lbl">📝 Evaluasi Akhir</div>
+          <div class="p-stat-val" id="profileEvalVal">-</div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="screen" id="m1"><button class="back" data-go="menu">⬅ Kembali ke peta</button>
+<!-- ======================================================== -->
+<!-- SCREEN: PORTAL GURU (TERPISAH DARI PORTAL SISWA)         -->
+<!-- ======================================================== -->
+<section class="screen" id="portalGuru">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+    <button class="back" data-go="menu">⬅ Kembali ke Beranda</button>
+    <span id="portalGuruSessionBadge" style="font-size:12.5px; font-weight:800; color:#064E3B; background:#FEF3C7; border:1.5px solid #C9A24B; padding:5px 12px; border-radius:999px;">🔒 Akses Khusus Guru / Ustadz</span>
+  </div>
+
+  <div class="panel" style="background:linear-gradient(180deg,#FFFFFF,#FFFBEB);">
+    <h2>👨‍🏫 Portal Guru &amp; Perangkat Pembelajaran</h2>
+    <p>Area khusus guru/pendidik Bahasa Arab untuk mengelola administrasi kelas, absensi, nilai siswa, serta membuka RPP Kurikulum Berbasis Cinta (KBC).</p>
+
+    <div class="portal-guru-grid">
+      <div class="portal-guru-card">
+        <div style="font-size:32px;">📊</div>
+        <h3 style="margin:0; color:#064E3B; font-size:18px;">Dashboard Administrasi Guru</h3>
+        <p style="margin:0; font-size:13px; color:#4B5563; line-height:1.5;">Kelola absensi harian, jurnal mengajar KBC, daftar siswa, serta ekspor rekap nilai ke Excel/PDF.</p>
+        <button class="hero-btn-guru" style="margin-top:auto; width:100%; justify-content:center;" onclick="openGuruAccess()">🔐 Buka Dashboard Guru</button>
+      </div>
+
+      <div class="portal-guru-card">
+        <div style="font-size:32px;">📋</div>
+        <h3 style="margin:0; color:#064E3B; font-size:18px;">RPP KBC &amp; Perangkat Ajar</h3>
+        <p style="margin:0; font-size:13px; color:#4B5563; line-height:1.5;">Lihat modul ajar Bab 1 <i>At-Ta’aruf</i> (tujuan, IKTP, kegiatan inti 80 menit, asesmen) siap cetak.</p>
+        <button class="hero-btn-cta" style="margin-top:auto; width:100%; justify-content:center;" onclick="go('rp')">📋 Buka RPP KBC</button>
+      </div>
+
+      <div class="portal-guru-card">
+        <div style="font-size:32px;">🎓</div>
+        <h3 style="margin:0; color:#064E3B; font-size:18px;">Pratinjau Portal Siswa</h3>
+        <p style="margin:0; font-size:13px; color:#4B5563; line-height:1.5;">Masuk ke tampilan peta belajar siswa (Unsur Bahasa, Istima’, Hiwar, Game, Kuis) untuk demonstrasi di kelas.</p>
+        <button class="skill-mini-btn" style="margin-top:auto; width:100%; justify-content:center; padding:11px 16px; font-size:14px;" onclick="go('peta')">🧭 Buka Tampilan Siswa</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="m1"><button class="back" data-go="misi">⬅ Kembali ke Misi &amp; Media</button>
  <div class="panel dark"><h2>Misi 1: Ayo Bermain Peran! (Hiwar At-Ta’aruf)</h2><p>Bermain peran percakapan (<i>Hiwar</i>) Bahasa Arab Kelas VII tema <b>التَّعَارُفُ (At-Ta’aruf / Perkenalan)</b> bersama teman kelompok.</p>
  <p>Jumlah anggota kelompok:</p><div id="jml"></div><div id="m1b"></div></div></section>
 
-<section class="screen" id="m2"><button class="back" data-go="menu">⬅ Kembali ke peta</button><div class="panel"><h2>Misi 2: الكُوِيْزُ الْعَرَبِيُّ — التَّعَارُفُ (Kuis Teks Arab)</h2><div id="qz"></div></div></section>
+<section class="screen" id="m2"><button class="back" data-go="misi">⬅ Kembali ke Misi &amp; Media</button><div class="panel"><h2>Misi 2: الكُوِيْزُ الْعَرَبِيُّ — التَّعَارُفُ (Kuis Teks Arab)</h2><div id="qz"></div></div></section>
 
-<section class="screen" id="m3"><button class="back" data-go="menu">⬅ Kembali ke peta</button>
+<section class="screen" id="m3"><button class="back" data-go="misi">⬅ Kembali ke Misi &amp; Media</button>
  <div class="panel"><h2>Misi 3: Susun Aktivitas &amp; Alur Ta’aruf (٥ أَسْئِلَةٍ)</h2><p id="m3Info">Ketuk kartu teks Arab sesuai urutan yang tepat (1 sampai 4).</p><div class="ord" id="od"></div><p class="fb" id="of"></p>
  <button class="btn" id="oh">Petunjuk</button><button class="btn sec" id="oc">Periksa urutan</button><button class="btn sec" id="orr">Ulangi</button></div></section>
 
-<section class="screen" id="m4"><button class="back" data-go="menu">⬅ Kembali ke peta</button>
+<section class="screen" id="m4"><button class="back" data-go="misi">⬅ Kembali ke Misi &amp; Media</button>
  <div class="panel"><h2>Misi 4: Cermin Hati &amp; Ibrah (Ukhuwah &amp; At-Ta’aruf)</h2><p>Bagaimana perasaanmu setelah belajar Bahasa Arab materi At-Ta’aruf hari ini?</p><div id="fl"></div>
  <p>Lengkapi: "Aku akan mencintai dan membiasakan Bahasa Arab dengan cara..."</p><textarea id="rf" rows="3" placeholder="Contoh: menyapa guru serta teman baru dengan Assalamu'alaikum dan berani memperkenalkan diri berbahasa Arab..."></textarea><button class="btn" id="rs">Simpan refleksi</button></div></section>
 
-<section class="screen" id="medal"><div class="panel medal" style="text-align:center"><img decoding="async" loading="lazy" src="assets/medal_cert.webp" alt="SiJenius"><h1>Medali Peradaban!</h1><p>Hebat, semua misi selesai.</p><button class="btn" data-cert="1">Buat sertifikat</button><button class="btn sec" data-go="menu">Kembali ke peta</button></div></section>
+<section class="screen" id="medal"><div class="panel medal" style="text-align:center"><img decoding="async" loading="lazy" src="assets/medal_cert.webp" alt="SiJenius"><h1>Medali Peradaban!</h1><p>Hebat, semua misi selesai.</p><button class="btn" data-cert="1">Buat sertifikat</button><button class="btn sec" data-go="misi">Kembali ke Misi &amp; Media</button></div></section>
 
-<section class="screen" id="cert"><button class="back" data-go="menu">⬅ Kembali ke peta</button><div class="panel"><h2>Sertifikat</h2><div id="ci"></div><p class="fb">Tekan lama pada gambar untuk menyimpan.</p></div></section>
+<section class="screen" id="cert"><button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button><div class="panel"><h2>Sertifikat</h2><div id="ci"></div><p class="fb">Tekan lama pada gambar untuk menyimpan.</p></div></section>
 
-<section class="screen" id="b0"><button class="back" data-go="menu">⬅ Kembali ke peta</button><div class="panel"><h2 id="bt"></h2><p id="bd"></p></div></section>
+<section class="screen" id="b0"><button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button><div class="panel"><h2 id="bt"></h2><p id="bd"></p></div></section>
 
 <section class="screen" id="lk">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-    <button class="back" data-go="menu">⬅ Kembali ke Menu</button>
+    <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
     <div style="display:flex; gap:8px;">
       <button class="hero-btn-cta" onclick="reloadChatbot()" style="padding:6px 14px; font-size:12.5px;">🔄 Mulai Ulang</button>
       <button class="hero-btn-cta" onclick="toggleChatbotFullscreen()" style="padding:6px 14px; font-size:12.5px;">⛶ Layar Penuh</button>
@@ -4506,7 +5277,7 @@ img {
 
 <section class="screen" id="rp">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-    <button class="back" data-go="menu">⬅ Kembali ke peta</button>
+    <button class="back" data-go="portalGuru">⬅ Kembali ke Portal Guru</button>
     <div class="rpp-actions-bar" style="margin-top:0;">
       <button class="rpp-btn-print" onclick="window.print()">🖨️ Cetak / Unduh RPP</button>
     </div>
@@ -4690,7 +5461,7 @@ img {
 
 <section class="screen" id="sl">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-    <button class="back" data-go="menu">⬅ Kembali ke Menu</button>
+    <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button id="mufrodatReloadBtn" class="hero-btn-cta" style="padding:6px 14px; font-size:12.5px;" onclick="reloadMufrodatGame()">🔄 Mulai Ulang</button>
       <button id="mufrodatFsBtn" class="hero-btn-cta" style="padding:6px 14px; font-size:12.5px;" onclick="toggleMufrodatFullscreen()">⛶ Layar Penuh</button>
@@ -4719,7 +5490,7 @@ img {
 </section>
 
 <section class="screen" id="km">
-  <button class="back" data-go="menu">⬅ Kembali ke peta</button>
+  <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
   
   <div class="comic-container">
     <div class="comic-header-card">
@@ -4772,7 +5543,7 @@ img {
 </section>
 
 <section class="screen" id="vp">
-  <button class="back" data-go="menu">⬅ Kembali ke peta</button>
+  <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
   <div class="panel dark" style="background: linear-gradient(180deg, #0B3D2E 0%, #06261C 100%); border: 2.5px solid #C9A24B; border-radius: 20px; padding: 22px; box-shadow: 0 8px 25px rgba(0,0,0,0.4);">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <div>
@@ -4822,7 +5593,7 @@ img {
 <!-- ======================================================== -->
 <section class="screen" id="kh">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-    <button class="back" data-go="menu">⬅ Kembali ke Menu</button>
+    <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
     <div style="display:flex; gap:8px;">
       <button class="hero-btn-cta" onclick="resetKahootQuiz()" style="padding:6px 14px; font-size:12.5px;">🔄 Ulangi Kuis</button>
       <button class="hero-btn-cta" onclick="toggleKahootFullscreen()" style="padding:6px 14px; font-size:12.5px;">⛶ Layar Penuh</button>
@@ -4945,8 +5716,8 @@ img {
         <button class="hero-btn-cta" onclick="toggleReviewModal()" style="padding:10px 22px; font-size:14px; background:linear-gradient(180deg,#6366F1,#4F46E5); border-color:#818CF8;">
           📜 Tinjau 20 Soal
         </button>
-        <button class="hero-btn-cta" onclick="go('menu')" style="padding:10px 22px; font-size:14px; background:linear-gradient(180deg,#10B981,#059669); border-color:#34D399;">
-          🏠 Kembali ke Menu
+        <button class="hero-btn-cta" onclick="go('peta')" style="padding:10px 22px; font-size:14px; background:linear-gradient(180deg,#10B981,#059669); border-color:#34D399;">
+          🏠 Kembali ke Peta Belajar
         </button>
       </div>
 
@@ -4961,7 +5732,7 @@ img {
 
 <section class="screen" id="pl">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-    <button class="back" data-go="menu">⬅ Kembali ke Menu</button>
+    <button class="back" data-go="peta">⬅ Kembali ke Peta Belajar</button>
     <div style="display:flex; gap:8px;">
       <button id="gameReloadBtn" class="hero-btn-cta" style="padding:6px 14px; font-size:12.5px;" onclick="reloadGame()">🔄 Mulai Ulang</button>
       <button id="gameFsBtn" class="hero-btn-cta" style="padding:6px 14px; font-size:12.5px;" onclick="toggleGameFullscreen()">⛶ Layar Penuh</button>
@@ -5027,7 +5798,7 @@ img {
 <!-- ======================================================== -->
 <section class="screen" id="dashboardGuruScreen">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-    <button class="back" onclick="go('menu')">⬅ Kembali ke Beranda</button>
+    <button class="back" onclick="go('portalGuru')">⬅ Kembali ke Portal Guru</button>
     <div style="display:flex; align-items:center; gap:8px;">
       <span style="font-size:13px; font-weight:800; color:#064E3B;" id="guruLoggedLabel">👨‍🏫 Ustadz / Guru</span>
       <button class="hero-btn-cta" onclick="handleGuruLogout()" style="padding:6px 14px; font-size:12px; background:#EF4444; border-color:#FECACA;">
@@ -5445,8 +6216,8 @@ img {
 <script>
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let S={done:[0,0,0,0],stars:{},name:"",l:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem("misiBahasaArab")||"{}"))}catch(e){}
+let S={done:[0,0,0,0],stars:{},name:"",l:{},scores:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("misiBahasaArab")||"{}"));if(!S.scores)S.scores={};}catch(e){}
 const save=()=>{try{localStorage.setItem("misiBahasaArab",JSON.stringify(S))}catch(e){}};
 const QB=[
   ["السَّلَامُ عَلَيْكُمْ، مَا جَوَابُ هٰذِهِ التَّحِيَّةِ؟","وَعَلَيْكُمُ السَّلَامُ","صَبَاحُ النُّوْرِ","مَعَ السَّلَامَةِ"],
@@ -5473,7 +6244,7 @@ const QB=[
 // suara
 let AC,mute=false;const snd=(f,d=.12)=>{if(mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
 const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/>',ON=SPK+'<path d="M15.5 8.5a5 5 0 0 1 0 7l-1.2-1.2a3.3 3.3 0 0 0 0-4.6zM18 6a8.5 8.5 0 0 1 0 12l-1.2-1.2a6.8 6.8 0 0 0 0-9.6z" opacity=".9"/></svg>',OFF=SPK+'<path d="M16 9.4 17.4 8l2.1 2.1L21.6 8 23 9.4l-2.1 2.1L23 13.6 21.6 15l-2.1-2.1L17.4 15 16 13.6l2.1-2.1z"/></svg>';
-const _mBtn=$("#mute");if(_mBtn){_mBtn.innerHTML=ON;_mBtn.onclick=()=>{mute=!mute;_mBtn.innerHTML=mute?OFF:ON;if(mute)pauseGameAudio();else resumeGameAudio();};}
+const _mBtn=$("#mute");if(_mBtn){_mBtn.innerHTML=ON;_mBtn.onclick=()=>{mute=!mute;_mBtn.innerHTML=mute?OFF:ON;if(mute){pauseGameAudio();if(typeof stopArabicAudio==="function")stopArabicAudio();}else resumeGameAudio();};}
 document.addEventListener("click",()=>snd(520,.05));
 function pauseGameAudio(target){
   const frames=target?[$(target)]:[$("#gameFrame"),$("#mufrodatFrame")];
@@ -5513,26 +6284,81 @@ function lazyLoadFrame(sel, fallbackSrc){
   }
   return el;
 }
-function go(id){$$(".screen").forEach(s=>s.classList.remove("on"));$("#"+id).classList.add("on");scrollTo(0,0);if(id!="pl"){
-  stopPF();
-  pauseGameAudio("#gameFrame");
-}else{
-  lazyLoadFrame("#gameFrame","Slide_Race__Ular_Tangga_Kuis.html");
-  if(!mute)resumeGameAudio("#gameFrame");
+function toggleNavDrawer(e) {
+  if (e) e.stopPropagation();
+  const dr = document.getElementById("navDrawer");
+  const btn = document.getElementById("navHamburgerBtn");
+  if (!dr || !btn) return;
+  const open = !dr.classList.contains("open");
+  dr.classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
 }
-if(id!="sl"){
-  pauseGameAudio("#mufrodatFrame");
-}else{
-  const mf=lazyLoadFrame("#mufrodatFrame","Petualangan_Mufrodat_3D.html");
-  if(mf&&mf.contentWindow){
-    try{mf.contentWindow.dispatchEvent(new Event("resize"));}catch(e){}
+function closeNavDrawer() {
+  const dr = document.getElementById("navDrawer");
+  const btn = document.getElementById("navHamburgerBtn");
+  if (dr) dr.classList.remove("open");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+window.toggleNavDrawer = toggleNavDrawer;
+window.closeNavDrawer = closeNavDrawer;
+document.addEventListener("click", (e) => {
+  const dr = document.getElementById("navDrawer");
+  if (dr && dr.classList.contains("open") && !e.target.closest("#navDrawer") && !e.target.closest("#navHamburgerBtn")) {
+    closeNavDrawer();
   }
-  if(!mute)resumeGameAudio("#mufrodatFrame");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeNavDrawer();
+});
+
+function syncNavbarState(id){
+  const guruScreens=["portalGuru","dashboardGuruScreen","rp"];
+  const isGuru=guruScreens.includes(id);
+  const sBtn=$("#navPortalSiswa"),gBtn=$("#navPortalGuru");
+  if(sBtn&&gBtn){
+    sBtn.classList.toggle("active-siswa",!isGuru);
+    gBtn.classList.toggle("active-guru",isGuru);
+  }
+  const mapNav={menu:"menu",peta:"peta",misi:"misi",m1:"misi",m2:"misi",m3:"misi",m4:"misi",vp:"misi",km:"misi",sl:"misi",pl:"misi",kh:"misi",lk:"misi",medal:"misi",cert:"profil",b0:"misi",unsur:"unsur",istima:"istima",profil:"profil",portalGuru:"portalGuru",dashboardGuruScreen:"portalGuru",rp:"portalGuru"};
+  const activeKey=mapNav[id]||"menu";
+  $$("#mainNavLinks [data-nav]").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.nav===activeKey);
+  });
 }
-if(id=="lk"){
-  lazyLoadFrame("#chatbotFrame","Tanya_Arab.html");
+function go(id){
+  closeNavDrawer();
+  if(typeof stopArabicAudio==="function")stopArabicAudio();
+  $$(".screen").forEach(s=>s.classList.remove("on"));
+  const target=$("#"+id);
+  if(target)target.classList.add("on");
+  syncNavbarState(id);
+  scrollTo(0,0);
+  if(id!="pl"){
+    stopPF();
+    pauseGameAudio("#gameFrame");
+  }else{
+    lazyLoadFrame("#gameFrame","Slide_Race__Ular_Tangga_Kuis.html");
+    if(!mute)resumeGameAudio("#gameFrame");
+  }
+  if(id!="sl"){
+    pauseGameAudio("#mufrodatFrame");
+  }else{
+    const mf=lazyLoadFrame("#mufrodatFrame","Petualangan_Mufrodat_3D.html");
+    if(mf&&mf.contentWindow){
+      try{mf.contentWindow.dispatchEvent(new Event("resize"));}catch(e){}
+    }
+    if(!mute)resumeGameAudio("#mufrodatFrame");
+  }
+  if(id=="lk"){
+    lazyLoadFrame("#chatbotFrame","Tanya_Arab.html");
+  }
+  if(id=="unsur"&&typeof renderUnsurModule==="function"){renderUnsurModule();}
+  if(id=="istima"&&typeof renderIstimaModule==="function"){renderIstimaModule();}
+  const adv=$("#advVideo");if(adv)adv.pause();
+  const advIf=document.getElementById("advVideoIframe");if(advIf&&advIf.contentWindow)advIf.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*');
+  const sv=$("#slideVideoPlayer");if(sv)sv.pause();
+  if(id=="menu"||id=="peta"||id=="misi"||id=="profil"||id=="portalGuru")renderMenu();
 }
-const adv=$("#advVideo");if(adv)adv.pause();const advIf=document.getElementById("advVideoIframe");if(advIf&&advIf.contentWindow)advIf.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*');const sv=$("#slideVideoPlayer");if(sv)sv.pause();if(id=="menu")renderMenu()}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);const c=e.target.closest("[data-cert]");if(c)cert(c.dataset.cert)});
 const KAHOOT_BADGE_B64 = "assets/badge_kahoot.webp";
 const IMG = {
@@ -5541,7 +6367,7 @@ const IMG = {
   "b":  ["assets/badge_b_0.webp", "assets/badge_b_1.webp", "assets/badge_b_2.webp", "assets/badge_b_3.webp", "assets/badge_b_4.webp", "assets/badge_b_5.webp"]
 };
 if(typeof IMG !== "undefined" && IMG.b && IMG.b.length === 6){ IMG.b.splice(4, 0, KAHOOT_BADGE_B64); }
-const MI=["Ayo Bermain Peran!","Kuis Teks Arab","Susun Alur Ta'aruf","Cermin Hati & Ibrah"],BN=["Video Pembelajaran","Komik","Petualangan Mufrodat","Game Ular Tangga","Kuis Kahoot","Chatbot AI","RPP KBC"];
+const MI=["Ayo Bermain Peran!","Kuis Teks Arab","Susun Alur Ta'aruf","Cermin Hati & Ibrah"],BN=["Video Pembelajaran","Komik","Petualangan Mufrodat","Game Ular Tangga","Kuis Kahoot","Chatbot AI"];
 const BI=[["🎬","Video Pembelajaran","Tonton video pembelajaran Bahasa Arab Kelas VII materi At-Ta’aruf (Perkenalan)!"],["📖","Komik","Baca komik petualangan At-Ta'aruf Bahasa Arab Kelas VII bersama Si Jenius!"],["🧭","Petualangan Mufrodat 3D","Jelajahi hutan bambu 3D sambil belajar mufrodat Ta'aruf Kelas VII!"],["🎲","Game Ular Tangga","Mainkan Game Ular Tangga seru dan jawab tantangan kuis teks Arab At-Ta'aruf!"],["⚡","Kuis Kahoot","Tantangan 20 kuis teks Arab At-Ta'aruf berwaktu 25 detik ala Kahoot terintegrasi Kurikulum Berbasis Cinta!"],["🤖","Chatbot AI","Tanya jawab mufradat, hiwar, dan qawaid At-Ta'aruf bersama Si Jenius AI!"],["📚","RPP KBC"]];
 function renderMenu(){
   try {
@@ -5582,6 +6408,27 @@ function renderMenu(){
 
     const elBarFill = document.getElementById("profileBarFill");
     if (elBarFill) elBarFill.style.width = (n * 25) + "%";
+
+    const homeSum = document.getElementById("homeSummaryStatus");
+    if (homeSum) homeSum.textContent = `${n} dari 4 misi selesai · ${totalStars} ⭐`;
+    const petaSum = document.getElementById("petaProgressSummary");
+    if (petaSum) petaSum.textContent = `${n} dari 4 misi selesai · ${totalStars} ⭐`;
+
+    const sc = (S && S.scores) ? S.scores : {};
+    const elU = document.getElementById("profileUnsurVal");
+    if (elU) elU.textContent = sc.unsur != null ? sc.unsur + "%" : "-";
+    const elI = document.getElementById("profileIstimaVal");
+    if (elI) elI.textContent = sc.istima != null ? sc.istima + "%" : "-";
+    const elH = document.getElementById("profileHiwarVal");
+    if (elH) elH.textContent = sc.hiwar != null ? sc.hiwar + "%" : "-";
+    const elE = document.getElementById("profileEvalVal");
+    if (elE) elE.textContent = sc.eval != null ? sc.eval + "/100" : "-";
+
+    const pgBadge = document.getElementById("portalGuruSessionBadge");
+    if (pgBadge) {
+      const logged = localStorage.getItem("sijenius_guru_session") === "active";
+      pgBadge.textContent = logged ? "✅ Sesi Guru Aktif (" + (localStorage.getItem("sijenius_guru_user") || "guru") + ")" : "🔒 Akses Khusus Guru / Ustadz";
+    }
 
     // Row 1: Render 4 Mission Badges matching Gambar 2
     const gmEl = $("#gm");
@@ -5644,7 +6491,7 @@ $("#nama").oninput=e=>{S.name=e.target.value;save();const el=document.getElement
 document.addEventListener("click",e=>{const m=e.target.closest("[data-m]"),b=e.target.closest("[data-b]");
  if(m){const i=+m.dataset.m;if(i>0&&!S.done[i-1]){snd(180,.2);return}[m1,m2,m3,m4][i]();go("m"+(i+1))}
  if(b){const i=+b.dataset.b;if(i==0){go("vp")}else if(i==1){go("km");if(window.jumpToComicPage)jumpToComicPage(0);}else if(i==2){go("sl")}else if(i==3){go("pl")}else if(i==4){openKahootQuiz();go("kh")}else if(i==5)go("lk");else if(i==6)go("rp");else{$("#bt").textContent=BI[i][1];$("#bd").textContent=BI[i][2];go("b0")}}});
-function finish(i,stars){S.done[i]=1;if(stars)S.stars["m"+i]=Math.max(stars,S.stars["m"+i]||0);save();snd(880,.3);if(S.done.every(Boolean))go("medal");else go("menu")}
+function finish(i,stars){S.done[i]=1;if(stars)S.stars["m"+i]=Math.max(stars,S.stars["m"+i]||0);save();snd(880,.3);if(S.done.every(Boolean))go("medal");else go("misi")}
 // misi 1
 function m1(){$("#jml").innerHTML=[6,7,8].map(n=>`<button class="btn sec" data-n="${n}">${n} anggota</button>`).join("");$("#m1b").innerHTML=""}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-n]");if(!x)return;const n=+x.dataset.n,r=["Pemimpin","Pencatat"];while(r.length<n)r.push("Peserta");r.sort(()=>Math.random()-.5);
@@ -7800,7 +8647,660 @@ window.exportGradesExcel = exportGradesExcel;
 
 document.addEventListener("DOMContentLoaded", () => {
   loadGuruData();
+  if (typeof renderUnsurModule === "function") renderUnsurModule();
+  if (typeof renderIstimaModule === "function") renderIstimaModule();
 });
+
+// =========================================================
+// MESIN AUDIO BAHASA ARAB (TTS ar-SA + KONTROL KECEPATAN)
+// =========================================================
+let _hiwarSeqTimer = null;
+let _hiwarPlaying = false;
+
+function getBestArabicVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  return voices.find(v => /^ar[-_]/i.test(v.lang)) || voices.find(v => /arabic/i.test(v.name)) || null;
+}
+
+function updateAudioVoiceBadge() {
+  const el = document.getElementById("audioVoiceInfo");
+  if (!el) return;
+  if (!("speechSynthesis" in window)) {
+    el.textContent = "⚠️ Browser tidak mendukung Speech Audio";
+    return;
+  }
+  const v = getBestArabicVoice();
+  el.textContent = v ? ("🔊 Suara Arab: " + v.name.split(" ")[0]) : "🔊 Audio Arab (ar-SA) Siap";
+}
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = updateAudioVoiceBadge;
+}
+
+function stopArabicAudio() {
+  _hiwarPlaying = false;
+  if (_hiwarSeqTimer) { clearTimeout(_hiwarSeqTimer); _hiwarSeqTimer = null; }
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch(e) {}
+  }
+  document.querySelectorAll(".hiwar-line.active-line").forEach(el => el.classList.remove("active-line"));
+  document.querySelectorAll(".audio-btn.playing").forEach(el => el.classList.remove("playing"));
+}
+window.stopArabicAudio = stopArabicAudio;
+
+function speakArabic(text, rate = 0.95, btnEl = null, onEnd = null) {
+  if (typeof mute !== "undefined" && mute) {
+    if (typeof showGuruToast === "function") showGuruToast("Suara sedang dimatikan. Aktifkan ikon speaker di kanan bawah.", "🔇");
+    return;
+  }
+  stopArabicAudio();
+  snd(640, 0.06);
+  if (!("speechSynthesis" in window)) {
+    if (onEnd) onEnd();
+    return;
+  }
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ar-SA";
+    u.rate = rate;
+    u.pitch = 1.0;
+    const v = getBestArabicVoice();
+    if (v) u.voice = v;
+    if (btnEl) btnEl.classList.add("playing");
+    u.onend = () => {
+      if (btnEl) btnEl.classList.remove("playing");
+      if (onEnd) onEnd();
+    };
+    u.onerror = () => {
+      if (btnEl) btnEl.classList.remove("playing");
+      if (onEnd) onEnd();
+    };
+    window.speechSynthesis.speak(u);
+  } catch(e) {
+    if (onEnd) onEnd();
+  }
+}
+window.speakArabic = speakArabic;
+
+// =========================================================
+// MODUL UNSUR BAHASA (MUFRADAT + QAWAID + LATIHAN)
+// =========================================================
+const UNSUR_VOCAB = [
+  { cat: "التَّحِيَّاتُ (Sapaan)", items: [
+    { ar: "أَهْلًا وَسَهْلًا", tr: "Ahlan wa sahlan", id: "Selamat datang" },
+    { ar: "صَبَاحُ الْخَيْرِ", tr: "Shabahul khair", id: "Selamat pagi" },
+    { ar: "مَسَاءُ الْخَيْرِ", tr: "Masa'ul khair", id: "Selamat sore" },
+    { ar: "كَيْفَ حَالُكَ؟", tr: "Kaifa haluka?", id: "Apa kabarmu? (lk)" }
+  ]},
+  { cat: "الضَّمَائِرُ وَالْإِشَارَةُ (Kata Ganti & Tunjuk)", items: [
+    { ar: "أَنَا / أَنْتَ / أَنْتِ", tr: "Ana / Anta / Anti", id: "Saya / Kamu (lk) / Kamu (pr)" },
+    { ar: "هُوَ / هِيَ", tr: "Huwa / Hiya", id: "Dia (lk) / Dia (pr)" },
+    { ar: "هٰذَا / هٰذِهِ", tr: "Hadza / Hadzihi", id: "Ini (lk) / Ini (pr)" },
+    { ar: "ذٰلِكَ / تِلْكَ", tr: "Dzalika / Tilka", id: "Itu (lk) / Itu (pr)" }
+  ]},
+  { cat: "أَهْلُ الْمَدْرَسَةِ (Warga Madrasah)", items: [
+    { ar: "طَالِبٌ / طَالِبَةٌ", tr: "Thalibun / Thalibatun", id: "Siswa / Siswi" },
+    { ar: "مُدَرِّسٌ / مُدَرِّسَةٌ", tr: "Mudarrisun / Mudarrisatun", id: "Guru (lk) / Guru (pr)" },
+    { ar: "مُدِيْرُ الْمَدْرَسَةِ", tr: "Mudirul madrasah", id: "Kepala Madrasah" },
+    { ar: "صَدِيْقِيْ / صَدِيْقَتِيْ", tr: "Shadiqii / Shadiqatii", id: "Temanku (lk) / Temanku (pr)" }
+  ]},
+  { cat: "أَدَوَاتُ الِاسْتِفْهَامِ (Kata Tanya)", items: [
+    { ar: "مَا اسْمُكَ؟ / مَا اسْمُكِ؟", tr: "Masmuka / Masmuki?", id: "Siapa namamu? (lk/pr)" },
+    { ar: "مِنْ أَيْنَ أَنْتَ؟", tr: "Min aina anta?", id: "Dari mana asalmu? (lk)" },
+    { ar: "مَنْ هٰذَا؟ / مَنْ هٰذِهِ؟", tr: "Man hadza / hadzihi?", id: "Siapa ini? (lk/pr)" },
+    { ar: "هَلْ أَنْتَ طَالِبٌ؟", tr: "Hal anta thalibun?", id: "Apakah kamu siswa?" }
+  ]}
+];
+
+const UNSUR_QAWAID = [
+  { title: "1. Pola Mubtada’ + Khabar (الْمُبْتَدَأُ وَالْخَبَرُ)", rule: "Mubtada’ (kata benda/isim di awal kalimat) diikuti Khabar (keterangan). Keduanya harus cocok jenisnya (Mudzakkar = laki-laki, Muannats = perempuan).",
+    ex: [
+      { ar: "أَحْمَدُ طَالِبٌ جَدِيْدٌ", id: "Ahmad adalah siswa baru (Mudzakkar)" },
+      { ar: "فَاطِمَةُ طَالِبَةٌ جَدِيْدَةٌ", id: "Fatimah adalah siswi baru (Muannats, memakai ة)" }
+    ]
+  },
+  { title: "2. Isim Dhamir & Isim Isyarah (الضَّمِيْرُ وَالْإِشَارَةُ)", rule: "Gunakan أَنْتَ / هٰذَا / ذٰلِكَ / هُوَ untuk laki-laki, dan أَنْتِ / هٰذِهِ / تِلْكَ / هِيَ untuk perempuan.",
+    ex: [
+      { ar: "هٰذَا صَدِيْقِيْ، هُوَ مِنْ جَاكَرْتَا", id: "Ini temanku (lk), dia berasal dari Jakarta" },
+      { ar: "هٰذِهِ أُخْتِيْ، هِيَ مُدَرِّسَةٌ", id: "Ini saudariku (pr), dia adalah seorang guru" }
+    ]
+  },
+  { title: "3. Kata Tanya Perkenalan (أَدَوَاتُ الِاسْتِفْهَامِ)", rule: "مَا untuk menanyakan nama/benda, مَنْ untuk menanyakan orang, مِنْ أَيْنَ untuk menanyakan asal daerah.",
+    ex: [
+      { ar: "مَا اسْمُكِ؟ — اِسْمِيْ سَارَةُ", id: "Siapa namamu (pr)? — Namaku Sarah" },
+      { ar: "مِنْ أَيْنَ أَنْتَ؟ — أَنَا مِنْ إِنْدُوْنِيْسِيَا", id: "Dari mana kamu (lk)? — Saya dari Indonesia" }
+    ]
+  }
+];
+
+const UNSUR_QUIZ = [
+  { q: "تَرْجَمَةُ كَلِمَةِ «طَالِبَةٌ» هِيَ...", audio: "طَالِبَةٌ", a: "Siswi (perempuan)", o: ["Siswi (perempuan)", "Guru laki-laki", "Kepala sekolah", "Teman laki-laki"] },
+  { q: "«... خَدِيْجَةُ، هِيَ صَدِيْقَتِيْ». اِسْمُ الْإِشَارَةِ الصَّحِيْحُ هُوَ...", audio: "خَدِيْجَةُ هِيَ صَدِيْقَتِيْ", a: "هٰذِهِ", o: ["هٰذَا", "هٰذِهِ", "هُوَ", "أَنْتَ"] },
+  { q: "«مِنْ أَيْنَ أَنْتَ؟» كَلِمَةُ «مِنْ أَيْنَ» مَعْنَاهَا...", audio: "مِنْ أَيْنَ أَنْتَ؟", a: "Dari mana", o: ["Siapa nama", "Dari mana", "Bagaimana kabar", "Berapa umur"] },
+  { q: "«هٰذَا أُسْتَاذٌ مَاهِرٌ، ... مُدَرِّسُ اللُّغَةِ الْعَرَبِيَّةِ».", audio: "هٰذَا أُسْتَاذٌ مَاهِرٌ", a: "هُوَ", o: ["هُوَ", "هِيَ", "أَنْتِ", "هٰذِهِ"] },
+  { q: "لِلسُّؤَالِ عَنْ اِسْمِ الطَّالِبَةِ نَقُوْلُ...", audio: "مَا اسْمُكِ؟", a: "مَا اسْمُكِ؟", o: ["مَا اسْمُكَ؟", "مَا اسْمُكِ؟", "كَيْفَ حَالُكَ؟", "أَيْنَ تَسْكُنُ؟"] },
+  { q: "«عَائِشَةُ ... فِي الصَّفِّ السَّابِعِ».", audio: "عَائِشَةُ فِي الصَّفِّ السَّابِعِ", a: "طَالِبَةٌ", o: ["طَالِبٌ", "طَالِبَةٌ", "مُدِيْرٌ", "مُوَظَّفٌ"] },
+  { q: "الْمُبْتَدَأُ فِي جُمْلَةِ «زَيْدٌ طَالِبٌ نَشِيْطٌ» هُوَ...", audio: "زَيْدٌ طَالِبٌ نَشِيْطٌ", a: "زَيْدٌ", o: ["زَيْدٌ", "طَالِبٌ", "نَشِيْطٌ", "فِي"] },
+  { q: "جَوَابُ «صَبَاحُ الْخَيْرِ» هُوَ...", audio: "صَبَاحُ الْخَيْرِ", a: "صَبَاحُ النُّوْرِ", o: ["مَسَاءُ النُّوْرِ", "صَبَاحُ النُّوْرِ", "إِلَى اللِّقَاءِ", "مَعَ السَّلَامَةِ"] }
+];
+
+let curUnsurTab = 0;
+let unsurQuizState = { idx: 0, ok: 0, done: false, answered: false };
+
+function openUnsurTab(idx) {
+  curUnsurTab = idx;
+  for (let i = 0; i < 3; i++) {
+    const b = document.getElementById("unsurTabBtn" + i);
+    const p = document.getElementById("unsurPane" + i);
+    if (b) b.classList.toggle("active", i === idx);
+    if (p) p.style.display = i === idx ? "block" : "none";
+  }
+  renderUnsurModule();
+}
+window.openUnsurTab = openUnsurTab;
+
+function renderUnsurModule() {
+  const p0 = document.getElementById("unsurPane0");
+  if (p0 && !p0.dataset.ready) {
+    p0.dataset.ready = "1";
+    p0.innerHTML = UNSUR_VOCAB.map(g => `
+      <div style="margin-bottom:14px;">
+        <h3 style="margin:0 0 8px; color:#064E3B; font-size:16px;">📌 <span class="ar-text">${g.cat}</span></h3>
+        <div class="vocab-grid">
+          ${g.items.map(it => `
+            <div class="vocab-card">
+              <div class="vocab-ar">${it.ar}</div>
+              <div style="font-size:12px; color:#92400E; font-weight:800;">${it.tr}</div>
+              <div style="font-size:13px; color:#1F2937; font-weight:700;">${it.id}</div>
+              <div style="display:flex; gap:6px; margin-top:auto;">
+                <button class="audio-btn" onclick="speakArabic('${it.ar.replace(/'/g,"\\'")}', 0.9, this)">🔊 Dengar</button>
+                <button class="audio-btn slow" onclick="speakArabic('${it.ar.replace(/'/g,"\\'")}', 0.68, this)">🐢 Pelan</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `).join("") + `<div style="text-align:right;"><button class="hero-btn-cta" onclick="openUnsurTab(1)">Lanjut ke Qawaid ➔</button></div>`;
+  }
+
+  const p1 = document.getElementById("unsurPane1");
+  if (p1 && !p1.dataset.ready) {
+    p1.dataset.ready = "1";
+    p1.innerHTML = UNSUR_QAWAID.map(q => `
+      <div class="istima-card">
+        <h3 style="margin:0 0 6px; color:#064E3B; font-size:16px;">${q.title}</h3>
+        <p style="margin:0 0 10px; font-size:13.5px; color:#374151;">${q.rule}</p>
+        <table class="qawaid-table">
+          <thead><tr><th>Contoh Kalimat Arab</th><th>Arti &amp; Penjelasan</th><th>Audio</th></tr></thead>
+          <tbody>
+            ${q.ex.map(e => `
+              <tr>
+                <td class="ar-text" style="font-size:18px; font-weight:700; color:#064E3B;">${e.ar}</td>
+                <td>${e.id}</td>
+                <td><button class="audio-btn" onclick="speakArabic('${e.ar.replace(/'/g,"\\'")}', 0.88, this)">🔊 Putar</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `).join("") + `<div style="text-align:right;"><button class="hero-btn-cta" onclick="openUnsurTab(2)">Kerjakan Latihan Unsur Bahasa ➔</button></div>`;
+  }
+
+  renderUnsurQuiz();
+}
+window.renderUnsurModule = renderUnsurModule;
+
+function renderUnsurQuiz() {
+  const p2 = document.getElementById("unsurPane2");
+  if (!p2) return;
+  if (unsurQuizState.done) {
+    const pct = Math.round((unsurQuizState.ok / UNSUR_QUIZ.length) * 100);
+    S.scores = S.scores || {};
+    S.scores.unsur = Math.max(S.scores.unsur || 0, pct);
+    save();
+    p2.innerHTML = `
+      <div class="istima-card" style="text-align:center;">
+        <h3 style="color:#064E3B; font-size:22px;">🎉 Latihan Unsur Bahasa Selesai!</h3>
+        <p style="font-size:16px;">Benar <b>${unsurQuizState.ok} dari ${UNSUR_QUIZ.length}</b> soal (Skor: <b>${pct}%</b>)</p>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn" onclick="unsurQuizState={idx:0,ok:0,done:false,answered:false}; renderUnsurQuiz()">🔄 Ulangi Latihan</button>
+          <button class="btn sec" onclick="openIstimaTab(0); go('istima')">Lanjut ke Istima’ &amp; Hiwar ➔</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const item = UNSUR_QUIZ[unsurQuizState.idx];
+  p2.innerHTML = `
+    <div class="istima-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:800; color:#065F46;">Soal ${unsurQuizState.idx + 1} dari ${UNSUR_QUIZ.length}</span>
+        <button class="audio-btn" onclick="speakArabic('${item.audio.replace(/'/g,"\\'")}', 0.85, this)">🔊 Dengarkan Lafaz</button>
+      </div>
+      <div class="q ar-text" style="font-size:19px;">${item.q}</div>
+      <div id="unsurOpts">
+        ${item.o.map((opt, oi) => `<button class="opt ar-text" onclick="ansUnsurQuiz(this, ${oi})" style="font-size:17px;">${opt}</button>`).join("")}
+      </div>
+      <p class="fb" id="unsurFb"></p>
+    </div>`;
+}
+function ansUnsurQuiz(btn, optIdx) {
+  if (unsurQuizState.answered) return;
+  unsurQuizState.answered = true;
+  const item = UNSUR_QUIZ[unsurQuizState.idx];
+  const chosen = item.o[optIdx];
+  const fb = document.getElementById("unsurFb");
+  document.querySelectorAll("#unsurOpts .opt").forEach(b => b.disabled = true);
+  if (chosen === item.a) {
+    btn.classList.add("ok");
+    unsurQuizState.ok++;
+    snd(720, 0.14);
+    if (fb) fb.textContent = "✅ Benar! Mumtaz!";
+  } else {
+    btn.classList.add("no");
+    snd(220, 0.18);
+    if (fb) fb.textContent = "❌ Kurang tepat. Jawaban yang benar: " + item.a;
+  }
+  setTimeout(() => {
+    unsurQuizState.idx++;
+    unsurQuizState.answered = false;
+    if (unsurQuizState.idx >= UNSUR_QUIZ.length) unsurQuizState.done = true;
+    renderUnsurQuiz();
+  }, 1150);
+}
+window.ansUnsurQuiz = ansUnsurQuiz;
+
+// =========================================================
+// MODUL ISTIMA', HIWAR + AUDIO & EVALUASI TERPADU
+// =========================================================
+const ISTIMA_TRACKS = [
+  {
+    title: "Audio 1: التَّحِيَّةُ وَالتَّعَارُفُ (Sapaan & Perkenalan)",
+    ar: "السَّلَامُ عَلَيْكُمْ. صَبَاحُ الْخَيْرِ. أَنَا أَحْمَدُ، أَنَا طَالِبٌ فِي الصَّفِّ السَّابِعِ.",
+    id: "Assalamu'alaikum. Selamat pagi. Saya Ahmad, saya siswa di kelas tujuh."
+  },
+  {
+    title: "Audio 2: السُّؤَالُ عَنِ الْبَلَدِ (Asal Daerah)",
+    ar: "اِسْمِيْ فَاطِمَةُ، أَنَا مِنْ سُوْرَابَايَا جَاوَى الشَّرْقِيَّةِ. وَهٰذِهِ صَدِيْقَتِيْ عَائِشَةُ، هِيَ مِنْ بَانْدُوْنج.",
+    id: "Nama saya Fatimah, saya dari Surabaya Jawa Timur. Dan ini temanku Aisyah, dia dari Bandung."
+  },
+  {
+    title: "Audio 3: فِي الْمَدْرَسَةِ (Mengenalkan Guru)",
+    ar: "هٰذَا الْأُسْتَاذُ حَسَنٌ، هُوَ مُدَرِّسُ اللُّغَةِ الْعَرَبِيَّةِ فِي الْمَدْرَسَةِ الْمُتَوَسِّطَةِ الْإِسْلَامِيَّةِ.",
+    id: "Ini Ustadz Hasan, beliau guru Bahasa Arab di Madrasah Tsanawiyah (MTs)."
+  }
+];
+
+const ISTIMA_QUIZ = [
+  { audio: "صَبَاحُ الْخَيْرِ، اِسْمِيْ زَيْدٌ، أَنَا طَالِبٌ جَدِيْدٌ", a: "Selamat pagi, nama saya Zaid, saya siswa baru", o: ["Selamat pagi, nama saya Zaid, saya siswa baru", "Selamat sore, nama saya Hasan, saya guru", "Saya dari Jakarta dan tinggal di asrama", "Sampai jumpa besok di perpustakaan"] },
+  { audio: "مِنْ أَيْنَ أَنْتِ؟ أَنَا مِنْ إِنْدُوْنِيْسِيَا", a: "Dari mana asalmu (pr)? Saya dari Indonesia", o: ["Siapa namamu? Nama saya Sarah", "Dari mana asalmu (pr)? Saya dari Indonesia", "Berapa umurmu? Umur saya sebelas tahun", "Apa profesimu? Saya kepala madrasah"] },
+  { audio: "هٰذِهِ أُخْتِيْ سَارَةُ، هِيَ طَالِبَةٌ فِي مَدْرَسَةِ النُّوْرِ", a: "Ini saudariku Sarah, dia siswi di Madrasah An-Nur", o: ["Ini guruku Ahmad, dia mengajar Bahasa Arab", "Ini saudariku Sarah, dia siswi di Madrasah An-Nur", "Ini ayahku, beliau dokter di rumah sakit", "Ini temanku Ali, dia berasal dari Malaysia"] },
+  { audio: "سَعِدْتُ بِلِقَائِكَ يَا أَخِيْ", a: "Senang bertemu denganmu wahai saudaraku", o: ["Senang bertemu denganmu wahai saudaraku", "Selamat datang di kelas tujuh", "Terima kasih banyak atas bantuanmu", "Maaf, saya terlambat datang"] },
+  { audio: "مَنْ ذٰلِكَ؟ ذٰلِكَ مُدِيْرُ الْمَدْرَسَةِ", a: "Siapa itu (lk)? Itu adalah Kepala Madrasah", o: ["Siapa ini (pr)? Ini siswi baru", "Siapa itu (lk)? Itu adalah Kepala Madrasah", "Apa itu? Itu adalah ruang kelas tujuh", "Bagaimana kabarmu? Alhamdulillah baik"] },
+  { audio: "إِلَى اللِّقَاءِ، مَعَ السَّلَامَةِ", a: "Sampai jumpa, semoga selamat", o: ["Selamat pagi, selamat datang", "Sampai jumpa, semoga selamat", "Apa kabarmu hari ini?", "Terima kasih, sama-sama"] }
+];
+
+const HIWAR_DIALOGS = [
+  {
+    title: "Hiwar 1: التَّعَارُفُ بَيْنَ الطَّالِبَيْنِ (Perkenalan Ahmad & Hasan)",
+    lines: [
+      { sp: "أَحْمَدُ (A)", ar: "السَّلَامُ عَلَيْكُمْ وَأَهْلًا وَسَهْلًا يَا أَخِيْ!", id: "Assalamu'alaikum dan selamat datang wahai saudaraku!" },
+      { sp: "حَسَنٌ (B)", ar: "وَعَلَيْكُمُ السَّلَامُ وَأَهْلًا بِكَ!", id: "Wa'alaikumussalam, selamat datang juga!" },
+      { sp: "أَحْمَدُ (A)", ar: "مَا اسْمُكَ؟ أَنَا أَحْمَدُ، طَالِبٌ جَدِيْدٌ.", id: "Siapa namamu? Saya Ahmad, siswa baru." },
+      { sp: "حَسَنٌ (B)", ar: "اِسْمِيْ حَسَنٌ. مِنْ أَيْنَ أَنْتَ يَا أَحْمَدُ؟", id: "Namaku Hasan. Dari mana asalmu wahai Ahmad?" },
+      { sp: "أَحْمَدُ (A)", ar: "أَنَا مِنْ جَاوَى الشَّرْقِيَّةِ. وَأَنْتَ؟", id: "Saya dari Jawa Timur. Dan kamu?" },
+      { sp: "حَسَنٌ (B)", ar: "أَنَا مِنْ جَاكَرْتَا. سَعِدْتُ بِلِقَائِكَ!", id: "Saya dari Jakarta. Senang bertemu denganmu!" }
+    ]
+  },
+  {
+    title: "Hiwar 2: التَّعَارُفُ فِي الْمَدْرَسَةِ (Fatimah & Aisyah)",
+    lines: [
+      { sp: "فَاطِمَةُ (A)", ar: "صَبَاحُ الْخَيْرِ يَا صَدِيْقَتِيْ، كَيْفَ حَالُكِ؟", id: "Selamat pagi temanku, bagaimana kabarmu?" },
+      { sp: "عَائِشَةُ (B)", ar: "صَبَاحُ النُّوْرِ، بِخَيْرٍ وَالْحَمْدُ لِلّٰهِ.", id: "Selamat pagi juga, alhamdulillah baik." },
+      { sp: "فَاطِمَةُ (A)", ar: "مَنْ هٰذِهِ الطَّالِبَةُ؟", id: "Siapa siswi ini?" },
+      { sp: "عَائِشَةُ (B)", ar: "هٰذِهِ زَهْرَاءُ، هِيَ طَالِبَةٌ فِي الصَّفِّ السَّابِعِ.", id: "Ini Zahra, dia siswi di kelas tujuh." },
+      { sp: "فَاطِمَةُ (A)", ar: "أَهْلًا وَسَهْلًا يَا زَهْرَاءُ، إِلَى اللِّقَاءِ!", id: "Selamat datang wahai Zahra, sampai jumpa!" },
+      { sp: "عَائِشَةُ (B)", ar: "مَعَ السَّلَامَةِ!", id: "Semoga selalu selamat!" }
+    ]
+  }
+];
+
+const HIWAR_QUIZ = [
+  { prompt: "أَحْمَدُ: «صَبَاحُ الْخَيْرِ يَا حَسَنُ!» — حَسَنٌ: «...»", audio: "صَبَاحُ الْخَيْرِ يَا حَسَنُ", a: "صَبَاحُ النُّوْرِ يَا أَحْمَدُ!", o: ["صَبَاحُ النُّوْرِ يَا أَحْمَدُ!", "مَعَ السَّلَامَةِ!", "أَنَا مِنْ بَانْدُوْنج", "اسْمِيْ فَاطِمَةُ"] },
+  { prompt: "سَارَةُ: «مِنْ أَيْنَ أَنْتِ يَا عَائِشَةُ؟» — عَائِشَةُ: «...»", audio: "مِنْ أَيْنَ أَنْتِ يَا عَائِشَةُ؟", a: "أَنَا مِنْ سُوْرَابَايَا.", o: ["أَنَا مِنْ سُوْرَابَايَا.", "بِخَيْرٍ وَالْحَمْدُ لِلّٰهِ.", "وَعَلَيْكُمُ السَّلَامُ.", "هٰذَا مُدَرِّسِيْ."] },
+  { prompt: "عَلِيٌّ: «مَا اسْمُكَ؟» — زَيْدٌ: «...»", audio: "مَا اسْمُكَ؟", a: "اِسْمِيْ زَيْدٌ.", o: ["اِسْمِيْ زَيْدٌ.", "مِنْ جَاكَرْتَا.", "طَالِبَةٌ جَدِيْدَةٌ.", "عَفْوًا يَا أَخِيْ."] },
+  { prompt: "فَاطِمَةُ: «سَعِدْتُ بِلِقَائِكِ!» — زَهْرَاءُ: «...»", audio: "سَعِدْتُ بِلِقَائِكِ", a: "وَأَنَا أَيْضًا، سَعِدْتُ بِلِقَائِكِ!", o: ["وَأَنَا أَيْضًا، سَعِدْتُ بِلِقَائِكِ!", "صَبَاحُ الْخَيْرِ", "مَنْ هٰذَا؟", "أَنَا مُدَرِّسٌ"] },
+  { prompt: "حَسَنٌ: «...؟» — أَحْمَدُ: «ذٰلِكَ الْأُسْتَاذُ عُمَرُ، هُوَ مُدِيْرُ الْمَدْرَسَةِ».", audio: "ذٰلِكَ الْأُسْتَاذُ عُمَرُ، هُوَ مُدِيْرُ الْمَدْرَسَةِ", a: "مَنْ ذٰلِكَ الرَّجُلُ؟", o: ["مَنْ ذٰلِكَ الرَّجُلُ؟", "كَيْفَ حَالُكِ؟", "مَا هٰذِهِ؟", "مَتَى نَذْهَبُ؟"] },
+  { prompt: "أَحْمَدُ: «شُكْرًا كَثِيْرًا يَا حَسَنُ!» — حَسَنٌ: «...»", audio: "شُكْرًا كَثِيْرًا يَا حَسَنُ", a: "عَفْوًا يَا صَدِيْقِيْ!", o: ["عَفْوًا يَا صَدِيْقِيْ!", "صَبَاحُ النُّوْرِ", "اِسْمِيْ حَسَنٌ", "هَلْ أَنْتَ طَالِبٌ؟"] }
+];
+
+const EVAL_QUESTIONS = [
+  { type: "Istima’ (Audio)", prompt: "Simak audio berikut, lalu pilih arti yang tepat:", audio: "أَهْلًا وَسَهْلًا، اِسْمِيْ أَحْمَدُ، أَنَا مِنْ إِنْدُوْنِيْسِيَا", a: "Selamat datang, nama saya Ahmad, saya dari Indonesia", o: ["Selamat datang, nama saya Ahmad, saya dari Indonesia", "Selamat pagi, ini teman saya Hasan dari Malaysia", "Saya siswi baru di Madrasah Tsanawiyah An-Nur", "Sampai jumpa besok pagi di kelas tujuh"], exp: "أَهْلًا وَسَهْلًا = Selamat datang, اِسْمِيْ أَحْمَدُ = namaku Ahmad, أَنَا مِنْ إِنْدُوْنِيْسِيَا = saya dari Indonesia." },
+  { type: "Istima’ (Audio)", prompt: "Simak kalimat audio ini dan pilih jawaban Arabnya:", audio: "كَيْفَ حَالُكِ يَا فَاطِمَةُ؟", a: "بِخَيْرٍ، وَالْحَمْدُ لِلّٰهِ", o: ["بِخَيْرٍ، وَالْحَمْدُ لِلّٰهِ", "اِسْمِيْ فَاطِمَةُ", "أَنَا مِنْ بَانْدُوْنج", "مَعَ السَّلَامَةِ"], exp: "كَيْفَ حَالُكِ menanyakan kabar, sehingga dijawab بِخَيْرٍ، وَالْحَمْدُ لِلّٰهِ." },
+  { type: "Istima’ (Audio)", prompt: "Dengarkan audio: siapa yang diperkenalkan dalam audio?", audio: "هٰذَا مُدَرِّسِيْ، اِسْمُهُ الْأُسْتَاذُ عُمَرُ", a: "Guru laki-laki bernama Ustadz Umar", o: ["Guru laki-laki bernama Ustadz Umar", "Siswa baru bernama Umar", "Kepala Madrasah perempuan", "Teman sekelas dari Surabaya"], exp: "مُدَرِّسِيْ berarti guruku (laki-laki)." },
+  { type: "Istima’ (Audio)", prompt: "Dengarkan sapaan waktu pada audio, lalu pilih jawabannya:", audio: "مَسَاءُ الْخَيْرِ يَا طُلَّابُ", a: "مَسَاءُ النُّوْرِ يَا أُسْتَاذُ", o: ["مَسَاءُ النُّوْرِ يَا أُسْتَاذُ", "صَبَاحُ النُّوْرِ", "إِلَى اللِّقَاءِ", "أَنَا طَالِبَةٌ"], exp: "Sapaan مَسَاءُ الْخَيْرِ (selamat sore) dibalas مَسَاءُ النُّوْرِ." },
+  { type: "Istima’ (Audio)", prompt: "Simak audio dan tentukan apakah pembicaranya laki-laki atau perempuan:", audio: "أَنَا زَهْرَاءُ، أَنَا طَالِبَةٌ فِي الصَّفِّ السَّابِعِ", a: "Perempuan (Zahra, menggunakan طَالِبَةٌ)", o: ["Perempuan (Zahra, menggunakan طَالِبَةٌ)", "Laki-laki (Zaid, menggunakan طَالِبٌ)", "Guru laki-laki", "Kepala sekolah"], exp: "Terdapat nama زَهْرَاءُ dan kata طَالِبَةٌ ber-ta' marbuthah (muannats)." },
+  { type: "Hiwar", prompt: "Lengkapi hiwar: «مَا ... يَا أُخْتِيْ؟ — اِسْمِيْ خَدِيْجَةُ».", audio: "مَا اسْمُكِ يَا أُخْتِيْ؟", a: "اسْمُكِ", o: ["اسْمُكِ", "اسْمُكَ", "حَالُكَ", "بَلَدُكَ"], exp: "Untuk menyapa perempuan (أُخْتِيْ / saudariku), dipakai dhamir كِ → اسْمُكِ." },
+  { type: "Hiwar", prompt: "Lengkapi hiwar: «... هٰذِهِ؟ — هٰذِهِ صَدِيْقَتِيْ سَارَةُ».", audio: "مَنْ هٰذِهِ؟", a: "مَنْ", o: ["مَنْ", "مَا", "مِنْ أَيْنَ", "هَلْ"], exp: "Untuk menanyakan orang ('Siapa ini?'), gunakan مَنْ." },
+  { type: "Hiwar", prompt: "Jika teman menutup percakapan dengan «إِلَى اللِّقَاءِ»، balasan hiwar yang tepat adalah...", audio: "إِلَى اللِّقَاءِ", a: "مَعَ السَّلَامَةِ", o: ["مَعَ السَّلَامَةِ", "أَهْلًا بِكَ", "صَبَاحُ الْخَيْرِ", "عَفْوًا"], exp: "إِلَى اللِّقَاءِ (sampai jumpa) dibalas dengan مَعَ السَّلَامَةِ (semoga selamat)." },
+  { type: "Hiwar", prompt: "Susun dialog yang paling logis saat berkenalan pertama kali:", audio: "السَّلَامُ عَلَيْكُمْ، مَا اسْمُكَ؟", a: "Salam → Tanya Nama → Tanya Asal → Ungkapan Senang Bertemu", o: ["Salam → Tanya Nama → Tanya Asal → Ungkapan Senang Bertemu", "Pamitan → Tanya Asal → Salam → Tanya Nama", "Terima Kasih → Pamitan → Tanya Nama", "Tanya Asal → Pamitan → Salam"], exp: "Urutan adab hiwar Ta'aruf dimulai dengan salam, menanyakan nama, asal, lalu ungkapan senang bertemu." },
+  { type: "Hiwar", prompt: "«هٰذَا عَلِيٌّ، ... مِنْ مَالِيْزِيَا». Kata ganti yang tepat adalah...", audio: "هٰذَا عَلِيٌّ، هُوَ مِنْ مَالِيْزِيَا", a: "هُوَ", o: ["هُوَ", "هِيَ", "هٰذِهِ", "تِلْكَ"], exp: "عَلِيٌّ adalah mudzakkar orang ketiga tunggal, maka memakai هُوَ." }
+];
+
+let curIstimaTab = 0;
+let istimaShowTranscript = [false, false, false];
+let hiwarShowTrans = true;
+let hiwarRoleMode = [null, null]; // 'A' or 'B'
+let istimaQuizState = { idx: 0, ok: 0, done: false, answered: false };
+let hiwarQuizState = { idx: 0, ok: 0, done: false, answered: false };
+let evalState = { idx: 0, ok: 0, done: false, answered: false, log: [] };
+
+function openIstimaTab(idx) {
+  curIstimaTab = idx;
+  for (let i = 0; i < 3; i++) {
+    const b = document.getElementById("istimaTabBtn" + i);
+    const p = document.getElementById("istimaPane" + i);
+    if (b) b.classList.toggle("active", i === idx);
+    if (p) p.style.display = i === idx ? "block" : "none";
+  }
+  renderIstimaModule();
+}
+window.openIstimaTab = openIstimaTab;
+
+function renderIstimaModule() {
+  updateAudioVoiceBadge();
+  renderIstimaPane0();
+  renderIstimaPane1();
+  renderIstimaPane2();
+}
+window.renderIstimaModule = renderIstimaModule;
+
+function renderIstimaPane0() {
+  const p = document.getElementById("istimaPane0");
+  if (!p) return;
+  const tracksHtml = ISTIMA_TRACKS.map((t, idx) => `
+    <div class="istima-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <strong style="color:#064E3B; font-size:15px;">${t.title}</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="audio-btn" onclick="speakArabic('${t.ar.replace(/'/g,"\\'")}', 0.92, this)">▶ Putar Normal</button>
+          <button class="audio-btn slow" onclick="speakArabic('${t.ar.replace(/'/g,"\\'")}', 0.68, this)">🐢 Pelan (0.7x)</button>
+          <button class="skill-mini-btn alt" onclick="istimaShowTranscript[${idx}]=!istimaShowTranscript[${idx}]; renderIstimaPane0()">${istimaShowTranscript[idx] ? "🙈 Sembunyikan Naskah" : "👁️ Lihat Naskah &amp; Arti"}</button>
+        </div>
+      </div>
+      ${istimaShowTranscript[idx] ? `
+        <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:10px; padding:10px 12px; margin-top:6px;">
+          <div class="ar-text" style="font-size:19px; font-weight:700; color:#064E3B; margin-bottom:4px;">${t.ar}</div>
+          <div style="font-size:12.5px; color:#374151; font-weight:700;">Artinya: ${t.id}</div>
+        </div>
+      ` : `<div style="font-size:12px; color:#6B7280; font-style:italic;">💡 Dengarkan audio terlebih dahulu untuk melatih pemahaman menyimak (Istima’), lalu buka naskah untuk mencocokkan.</div>`}
+    </div>
+  `).join("");
+
+  let quizHtml = "";
+  if (istimaQuizState.done) {
+    const pct = Math.round((istimaQuizState.ok / ISTIMA_QUIZ.length) * 100);
+    S.scores = S.scores || {};
+    S.scores.istima = Math.max(S.scores.istima || 0, pct);
+    save();
+    quizHtml = `
+      <div class="istima-card" style="text-align:center; border-color:#10B981;">
+        <h3 style="color:#064E3B;">🎧 Latihan Istima’ Selesai!</h3>
+        <p>Skor kamu: <b>${istimaQuizState.ok} / ${ISTIMA_QUIZ.length}</b> (<b>${pct}%</b>)</p>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="istimaQuizState={idx:0,ok:0,done:false,answered:false}; renderIstimaPane0()">🔄 Ulangi Latihan Istima’</button>
+          <button class="btn sec" onclick="openIstimaTab(1)">Lanjut ke Hiwar ➔</button>
+        </div>
+      </div>`;
+  } else {
+    const it = ISTIMA_QUIZ[istimaQuizState.idx];
+    quizHtml = `
+      <div class="istima-card" style="border-color:#059669;">
+        <h3 style="margin:0 0 8px; color:#064E3B;">🎯 Latihan Istima’ (Soal ${istimaQuizState.idx + 1} dari ${ISTIMA_QUIZ.length})</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="audio-btn" onclick="speakArabic('${it.audio.replace(/'/g,"\\'")}', 0.9, this)">🔊 Putar Audio Soal</button>
+          <button class="audio-btn slow" onclick="speakArabic('${it.audio.replace(/'/g,"\\'")}', 0.65, this)">🐢 Putar Pelan</button>
+        </div>
+        <div id="istimaOpts">
+          ${it.o.map((opt, oi) => `<button class="opt" onclick="ansIstimaQuiz(this, ${oi})">${opt}</button>`).join("")}
+        </div>
+        <p class="fb" id="istimaFb"></p>
+      </div>`;
+  }
+
+  p.innerHTML = `<h3 style="color:#064E3B; margin:4px 0 10px;">📻 Paket Audio Menyimak</h3>` + tracksHtml + `<h3 style="color:#064E3B; margin:16px 0 10px;">📝 Uji Pemahaman Menyimak</h3>` + quizHtml;
+}
+function ansIstimaQuiz(btn, optIdx) {
+  if (istimaQuizState.answered) return;
+  istimaQuizState.answered = true;
+  const it = ISTIMA_QUIZ[istimaQuizState.idx];
+  const chosen = it.o[optIdx];
+  const fb = document.getElementById("istimaFb");
+  document.querySelectorAll("#istimaOpts .opt").forEach(b => b.disabled = true);
+  if (chosen === it.a) {
+    btn.classList.add("ok");
+    istimaQuizState.ok++;
+    snd(720, 0.14);
+    if (fb) fb.textContent = "✅ Tepat! (" + it.audio + ")";
+  } else {
+    btn.classList.add("no");
+    snd(220, 0.18);
+    if (fb) fb.textContent = "❌ Kurang tepat. Teks audio: " + it.audio + " (" + it.a + ")";
+  }
+  setTimeout(() => {
+    istimaQuizState.idx++;
+    istimaQuizState.answered = false;
+    if (istimaQuizState.idx >= ISTIMA_QUIZ.length) istimaQuizState.done = true;
+    renderIstimaPane0();
+  }, 1500);
+}
+window.ansIstimaQuiz = ansIstimaQuiz;
+
+function playHiwarSequence(hIdx) {
+  const dlg = HIWAR_DIALOGS[hIdx];
+  if (!dlg) return;
+  if (typeof mute !== "undefined" && mute) {
+    if (typeof showGuruToast === "function") showGuruToast("Suara sedang dimatikan.", "🔇");
+    return;
+  }
+  stopArabicAudio();
+  _hiwarPlaying = true;
+  let i = 0;
+  function playNext() {
+    if (!_hiwarPlaying || i >= dlg.lines.length) {
+      stopArabicAudio();
+      return;
+    }
+    const lineEl = document.getElementById("hiwarLine_" + hIdx + "_" + i);
+    document.querySelectorAll(".hiwar-line.active-line").forEach(el => el.classList.remove("active-line"));
+    if (lineEl) lineEl.classList.add("active-line");
+    const ln = dlg.lines[i];
+    i++;
+    if ("speechSynthesis" in window) {
+      const u = new SpeechSynthesisUtterance(ln.ar);
+      u.lang = "ar-SA";
+      u.rate = 0.88;
+      u.pitch = (i % 2 === 1) ? 0.95 : 1.12;
+      const v = getBestArabicVoice();
+      if (v) u.voice = v;
+      u.onend = () => { if (_hiwarPlaying) _hiwarSeqTimer = setTimeout(playNext, 350); };
+      u.onerror = () => { if (_hiwarPlaying) _hiwarSeqTimer = setTimeout(playNext, 350); };
+      window.speechSynthesis.speak(u);
+    } else {
+      _hiwarSeqTimer = setTimeout(playNext, 1400);
+    }
+  }
+  playNext();
+}
+window.playHiwarSequence = playHiwarSequence;
+
+function renderIstimaPane1() {
+  const p = document.getElementById("istimaPane1");
+  if (!p) return;
+  const dialogsHtml = HIWAR_DIALOGS.map((d, hIdx) => `
+    <div class="hiwar-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0; color:#064E3B; font-size:16px;">${d.title}</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="audio-btn" onclick="playHiwarSequence(${hIdx})">▶ Putar Semua Dialog</button>
+          <button class="skill-mini-btn alt" onclick="hiwarRoleMode[${hIdx}]=hiwarRoleMode[${hIdx}]==='A'?'B':(hiwarRoleMode[${hIdx}]==='B'?null:'A'); renderIstimaPane1()">
+            ${hiwarRoleMode[hIdx] ? "🎭 Mode Peran: Pembicara " + hiwarRoleMode[hIdx] : "🎭 Latihan Peran A/B"}
+          </button>
+          <button class="skill-mini-btn alt" onclick="hiwarShowTrans=!hiwarShowTrans; renderIstimaPane1()">${hiwarShowTrans ? "🙈 Sembunyikan Arti" : "👁️ Tampilkan Arti"}</button>
+        </div>
+      </div>
+      ${d.lines.map((ln, lIdx) => {
+        const isMyTurn = (hiwarRoleMode[hIdx] === "A" && lIdx % 2 === 0) || (hiwarRoleMode[hIdx] === "B" && lIdx % 2 === 1);
+        return `
+          <div class="hiwar-line" id="hiwarLine_${hIdx}_${lIdx}" style="${isMyTurn ? "border-color:#F59E0B; background:#FFFBEB;" : ""}">
+            <div style="flex:1;">
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+                <span class="hiwar-speaker ar-text">${ln.sp}</span>
+                ${isMyTurn ? `<span style="font-size:11px; font-weight:800; color:#B45309;">🎤 Giliranmu Membaca!</span>` : ""}
+              </div>
+              <div class="ar-text" style="font-size:20px; font-weight:700; color:#064E3B; line-height:1.5;">${ln.ar}</div>
+              ${hiwarShowTrans ? `<div style="font-size:12.5px; color:#4B5563; font-weight:700; margin-top:2px;">${ln.id}</div>` : ""}
+            </div>
+            <button class="audio-btn" onclick="speakArabic('${ln.ar.replace(/'/g,"\\'")}', 0.88, this)">🔊</button>
+          </div>`;
+      }).join("")}
+    </div>
+  `).join("");
+
+  let hQuizHtml = "";
+  if (hiwarQuizState.done) {
+    const pct = Math.round((hiwarQuizState.ok / HIWAR_QUIZ.length) * 100);
+    S.scores = S.scores || {};
+    S.scores.hiwar = Math.max(S.scores.hiwar || 0, pct);
+    save();
+    hQuizHtml = `
+      <div class="istima-card" style="text-align:center; border-color:#10B981;">
+        <h3 style="color:#064E3B;">💬 Latihan Melengkapi Hiwar Selesai!</h3>
+        <p>Skor kamu: <b>${hiwarQuizState.ok} / ${HIWAR_QUIZ.length}</b> (<b>${pct}%</b>)</p>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="hiwarQuizState={idx:0,ok:0,done:false,answered:false}; renderIstimaPane1()">🔄 Ulangi Latihan Hiwar</button>
+          <button class="btn sec" onclick="openIstimaTab(2)">Lanjut ke Evaluasi Akhir ➔</button>
+        </div>
+      </div>`;
+  } else {
+    const hq = HIWAR_QUIZ[hiwarQuizState.idx];
+    hQuizHtml = `
+      <div class="istima-card" style="border-color:#059669;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <strong style="color:#064E3B;">💬 Latihan Melengkapi Hiwar (${hiwarQuizState.idx + 1}/${HIWAR_QUIZ.length})</strong>
+          <button class="audio-btn" onclick="speakArabic('${hq.audio.replace(/'/g,"\\'")}', 0.88, this)">🔊 Putar Konteks</button>
+        </div>
+        <div class="q ar-text" style="font-size:18px;">${hq.prompt}</div>
+        <div id="hiwarOpts">
+          ${hq.o.map((opt, oi) => `<button class="opt ar-text" style="font-size:17px;" onclick="ansHiwarQuiz(this, ${oi})">${opt}</button>`).join("")}
+        </div>
+        <p class="fb" id="hiwarFb"></p>
+      </div>`;
+  }
+
+  p.innerHTML = dialogsHtml + hQuizHtml;
+}
+function ansHiwarQuiz(btn, optIdx) {
+  if (hiwarQuizState.answered) return;
+  hiwarQuizState.answered = true;
+  const hq = HIWAR_QUIZ[hiwarQuizState.idx];
+  const chosen = hq.o[optIdx];
+  const fb = document.getElementById("hiwarFb");
+  document.querySelectorAll("#hiwarOpts .opt").forEach(b => b.disabled = true);
+  if (chosen === hq.a) {
+    btn.classList.add("ok");
+    hiwarQuizState.ok++;
+    snd(720, 0.14);
+    if (fb) fb.textContent = "✅ Mumtaz! Jawaban dialog tepat.";
+  } else {
+    btn.classList.add("no");
+    snd(220, 0.18);
+    if (fb) fb.textContent = "❌ Kurang tepat. Jawaban yang sesuai: " + hq.a;
+  }
+  setTimeout(() => {
+    hiwarQuizState.idx++;
+    hiwarQuizState.answered = false;
+    if (hiwarQuizState.idx >= HIWAR_QUIZ.length) hiwarQuizState.done = true;
+    renderIstimaPane1();
+  }, 1250);
+}
+window.ansHiwarQuiz = ansHiwarQuiz;
+
+function renderIstimaPane2() {
+  const p = document.getElementById("istimaPane2");
+  if (!p) return;
+  if (evalState.done) {
+    const score100 = Math.round((evalState.ok / EVAL_QUESTIONS.length) * 100);
+    const pred = score100 >= 90 ? "Mumtaz (Sangat Baik)" : (score100 >= 75 ? "Jayyid Jiddan (Baik Sekali)" : (score100 >= 60 ? "Jayyid (Baik)" : "Perlu Latihan Lagi"));
+    S.scores = S.scores || {};
+    S.scores.eval = Math.max(S.scores.eval || 0, score100);
+    save();
+    p.innerHTML = `
+      <div class="istima-card" style="text-align:center; border-color:#C9A24B;">
+        <h3 style="color:#064E3B; font-size:24px; margin-bottom:4px;">🏆 Hasil Evaluasi Istima’ &amp; Hiwar</h3>
+        <div style="font-size:38px; font-family:'Lilita One',cursive; color:#059669; margin:6px 0;">${score100} / 100</div>
+        <div style="display:inline-block; background:#FEF3C7; color:#92400E; padding:4px 14px; border-radius:999px; font-weight:800; font-size:13px; margin-bottom:10px;">Predikat: ${pred}</div>
+        <p style="margin:4px 0 14px; font-size:13.5px;">Benar <b>${evalState.ok}</b> dari <b>${EVAL_QUESTIONS.length}</b> soal (Nilai otomatis tersimpan di Profil).</p>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="evalState={idx:0,ok:0,done:false,answered:false,log:[]}; renderIstimaPane2()">🔄 Ulangi Evaluasi</button>
+          <button class="btn sec" onclick="go('profil')">👤 Lihat di Profil</button>
+        </div>
+      </div>
+      <div class="istima-card">
+        <h4 style="margin:0 0 10px; color:#064E3B;">📖 Pembahasan Jawaban Evaluasi:</h4>
+        ${evalState.log.map((item, idx) => `
+          <div style="padding:8px 10px; border-bottom:1px dashed #E5E7EB; font-size:13px;">
+            <div><b>${idx + 1}. [${item.type}]</b> ${item.isOk ? "✅ Benar" : "❌ Salah"} — Jawaban tepat: <b class="ar-text">${item.correct}</b></div>
+            <div style="color:#4B5563; font-size:12px;">💡 ${item.exp}</div>
+          </div>
+        `).join("")}
+      </div>`;
+    return;
+  }
+
+  const eq = EVAL_QUESTIONS[evalState.idx];
+  p.innerHTML = `
+    <div class="istima-card" style="border-color:#C9A24B;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <span class="peta-step-tag">${eq.type} · Soal ${evalState.idx + 1} dari ${EVAL_QUESTIONS.length}</span>
+        <div style="display:flex; gap:6px;">
+          <button class="audio-btn" onclick="speakArabic('${eq.audio.replace(/'/g,"\\'")}', 0.9, this)">🔊 Putar Audio</button>
+          <button class="audio-btn slow" onclick="speakArabic('${eq.audio.replace(/'/g,"\\'")}', 0.68, this)">🐢 Pelan</button>
+        </div>
+      </div>
+      <div class="q ar-text" style="font-size:18px;">${eq.prompt}</div>
+      <div id="evalOpts">
+        ${eq.o.map((opt, oi) => `<button class="opt ar-text" style="font-size:16px;" onclick="ansEvalQuiz(this, ${oi})">${opt}</button>`).join("")}
+      </div>
+      <p class="fb" id="evalFb"></p>
+    </div>`;
+}
+function ansEvalQuiz(btn, optIdx) {
+  if (evalState.answered) return;
+  evalState.answered = true;
+  const eq = EVAL_QUESTIONS[evalState.idx];
+  const chosen = eq.o[optIdx];
+  const fb = document.getElementById("evalFb");
+  const isOk = chosen === eq.a;
+  document.querySelectorAll("#evalOpts .opt").forEach(b => b.disabled = true);
+  if (isOk) {
+    btn.classList.add("ok");
+    evalState.ok++;
+    snd(750, 0.14);
+    if (fb) fb.textContent = "✅ Benar! " + eq.exp;
+  } else {
+    btn.classList.add("no");
+    snd(220, 0.18);
+    if (fb) fb.textContent = "❌ Kurang tepat. " + eq.exp;
+  }
+  evalState.log.push({ type: eq.type, isOk, correct: eq.a, exp: eq.exp });
+  setTimeout(() => {
+    evalState.idx++;
+    evalState.answered = false;
+    if (evalState.idx >= EVAL_QUESTIONS.length) evalState.done = true;
+    renderIstimaPane2();
+  }, 1350);
+}
+window.ansEvalQuiz = ansEvalQuiz;
 
 </script>
 </body></html>
